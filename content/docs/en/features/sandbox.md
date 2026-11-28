@@ -13,26 +13,26 @@ was blocked. For the sales pitch, see [/features/sandbox](/features/sandbox).
 
 ## Two modes
 
-The mode is set in Preferences, under "Modo do sandbox" ("Sandbox mode"), and only the app can change it (never a
+The mode is set in Preferences, under "Sandbox mode", and only the app can change it (never a
 terminal). A change applies to terminals started afterwards: a running terminal keeps the mode it started with until it
 restarts.
 
 ```compare
 before:
-  title: "Aberto (padrão)"
+  title: "Open (default)"
   items:
     - The agent reads and writes everything in your account
     - No access cards, no project limit for `summon --cwd`, herds and paddocks
     - Only Collie's own internals stay closed
 after:
-  title: "Estrito"
+  title: "Strict"
   items:
     - Writes only in the project and the tools' work folders
     - Secrets and browser profiles closed, even for reading
     - Blocked writes become a card you answer
 ```
 
-**Open ("Aberto (padrão)") is the default.** A workspace whose stored mode is unknown falls back to strict: the app fails
+**"Open (default)" is the default.** A workspace whose stored mode is unknown falls back to strict: the app fails
 closed.
 
 ```callout
@@ -72,8 +72,8 @@ Collie's data folder. A blocked read never becomes a card.
 ## Granting access
 
 When an agent hits a write outside the project that can be granted, it gets the error at once and the terminal's node
-shows a card: the agent tried to write or delete a path, with **"Liberar este caminho"** (this path), **"Liberar a
-pasta"** (its folder) and **"Negar"** (deny), plus a "para o lote" option that covers the lot's current and future
+shows a card: the agent tried to write or delete a path, with **"Grant this path"**, **"Grant the
+folder"** and **"Deny"**, plus a "for the lot" option that covers the lot's current and future
 terminals. Nothing opens without your click.
 
 The agent can also ask first, which is the polite path:
@@ -97,7 +97,7 @@ items:
 ```
 
 The process that was running is lost; the conversation is not. Grants are saved, show in the terminal's popover and in
-the lot's "Liberados" tab, and **"Revogar"** restarts the terminals they reached. Some paths are never opened by a click,
+the lot's "Granted" tab, and **"Revoke"** restarts the terminals they reached. Some paths are never opened by a click,
 whatever the mode: Collie's data and token, secrets, `.git/hooks`, `.git/config`, any `.git`, `~/Library` as a whole and
 its Keychains, Mail, Messages, Cookies, Safari and Containers, and the folders that hold Collie's app.
 
@@ -115,8 +115,8 @@ and cursor-agent with `--sandbox disabled`: Collie's sandbox is the one that con
 
 ## Free terminal
 
-In the new-terminal sheet, "Terminal livre (sem sandbox)" is for your own work. Only you create one, only from the app;
-agents, `summon` and herds never do. It has no leashes, stays out of lots and carries a "livre" mark on its node. It
+In the new-terminal sheet, "Free terminal (no sandbox)" is for your own work. Only you create one, only from the app;
+agents, `summon` and herds never do. It has no leashes, stays out of lots and carries a "Free: no sandbox" mark on its node. It
 runs as your user with no protection at all.
 
 ## Risks that stay open

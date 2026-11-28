@@ -3,7 +3,7 @@ title: "Shepherd and terminals"
 description: "Terminals, presets, the Shepherd mark and leashes: who can reach whom, and how agents talk."
 ---
 
-Everything an agent does in Collie happens in a **terminal**: a node on the canvas with a process, a name, a folder and a sandbox. Some terminals are marked **Shepherd** ("Pastor"), which lets them create other terminals and wire them together. The only thing that decides who can talk to whom is the **leash** ("guia"), a line between two nodes.
+Everything an agent does in Collie happens in a **terminal**: a node on the canvas with a process, a name, a folder and a sandbox. Some terminals are marked **Shepherd**, which lets them create other terminals and wire them together. The only thing that decides who can talk to whom is the **leash**, a line between two nodes.
 
 Read this page when you want to know why a command was refused, or how to shape a team of agents. For a first run, see [your first agent](/docs/getting-started/first-agent).
 
@@ -17,7 +17,7 @@ A terminal runs one preset:
 | Codex | `codex` | No session-start hook: no orientation, no injection |
 | Cursor | `cursor-agent` | Your Cursor plan and login; Collie never sees the credential |
 | Shell | `zsh` | Your own shell, reads its own rc files |
-| Próprio ("custom") | your command | Any command line you give it |
+| Custom | your command | Any command line you give it |
 
 Each terminal has a token of its own (`COLLIE_TOKEN`). Every `collie` command it runs carries that token, and the service checks it against the terminal record: an agent can act only as itself.
 
@@ -25,7 +25,7 @@ A terminal also belongs to at most one paddock (or the Pasture) and at most one 
 
 ## Leashes are the permission
 
-A terminal reaches exactly the terminals that are leashed to it, directly. There is no transitivity: if A is leashed to B and B to C, A does not reach C. Only sandboxed terminals take part. A **free terminal** ("Terminal livre", no sandbox) is never reached by any leash and reaches nobody.
+A terminal reaches exactly the terminals that are leashed to it, directly. There is no transitivity: if A is leashed to B and B to C, A does not reach C. Only sandboxed terminals take part. A **free terminal** (no sandbox) is never reached by any leash and reaches nobody.
 
 The same rule covers panels. A canvas panel (Browser, Device, Design…) is reachable by the terminals leashed to it; a panel in a dock is reachable by every terminal. Tools for panels a terminal cannot reach are hidden from its MCP list.
 
@@ -54,7 +54,7 @@ The reply of an `ask` is the target's last message when its turn ends: a Claude 
 
 ## What only a Shepherd can do
 
-The **Pastor** checkbox in the terminal sheet marks a Shepherd: "Pode chamar agentes, abrir painéis e criar cercados. Só alcança quem estiver ligado a ele por guia." ("It can call agents, open panels and create paddocks. It only reaches what is leashed to it.")
+The **Shepherd** checkbox in the terminal sheet marks a Shepherd: "Can summon agents, open panels and create paddocks. It only reaches whoever is connected to it by a leash."
 
 | Command | Does |
 |---|---|

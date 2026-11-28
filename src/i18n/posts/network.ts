@@ -16,7 +16,7 @@ export const network: Post = {
         blocks: [
           {
             kind: "p",
-            text: "The **Rede** (Network) panel shows the HTTP(S) requests an Android emulator makes: method, host, path, status, size and time. Open one to see its headers and bodies.",
+            text: "The **Network** panel shows the HTTP(S) requests an Android emulator makes: method, host, path, status, size and time. Open one to see its headers and bodies.",
           },
           {
             kind: "p",
@@ -51,7 +51,7 @@ export const network: Post = {
               "`collie network list` returns `{id, method, host, path, status, size, durationMs, state}` for each flow, oldest first. `get` opens one with headers and bodies, decoded when possible. `curl` returns the request as a cURL command.",
               "A map rule says what to match (method, host, path, query) and what to answer (status, headers, body, delay) or `--drop` to cut the connection. The first enabled rule that matches wins.",
               "`--from <id>` starts the rule from the response of a captured flow: its status, headers and decoded body. Your flags override it.",
-              "A rule created by an agent is born off. It turns on only when you click **Permitir** (Allow) on a card. **Negar** (Deny) or no answer: it stays off and the call fails.",
+              "A rule created by an agent is born off. It turns on only when you click **Allow** on a card. **Deny** or no answer: it stays off and the call fails.",
               "A flow answered by a rule is marked as mapped (the panel shows **mapeado** (mapped) with the rule's name), so nobody debugs a mock thinking it is the real server.",
             ],
           },
@@ -69,7 +69,7 @@ export const network: Post = {
                 body: "Capture works on emulators only (serial `emulator-…`), and the image must allow `adb root`: Google APIs or AOSP. Google Play images refuse it. The collie-lite emulator works.",
               },
               {
-                title: "Open the **Rede** panel and tie it to the agent",
+                title: "Open the **Network** panel and tie it to the agent",
                 body: "A terminal needs a leash to the panel.",
                 command: "collie panel open network",
               },

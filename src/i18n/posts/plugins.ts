@@ -20,7 +20,7 @@ export const plugins: Post = {
           },
           {
             kind: "p",
-            text: "Since 0.3.0 there is also a signed catalog and a **Descobrir** (Discover) tab to install from it. No catalog has been published yet, so today you install from a folder.",
+            text: "Since 0.3.0 there is also a signed catalog and a **Discover** tab to install from it. No catalog has been published yet, so today you install from a folder.",
           },
         ],
       },
@@ -81,7 +81,7 @@ export const plugins: Post = {
               },
               {
                 title: "Install it yourself",
-                body: "In Preferences › Plug-ins › **Instalar de uma pasta…** (Install from a folder), or from a shell outside a Collie terminal. Read what it may do before you confirm. Add `--replace` to replace an installed one.",
+                body: "In Preferences › Plug-ins › **Install from a folder…**, or from a shell outside a Collie terminal. Read what it may do before you confirm. Add `--replace` to replace an installed one.",
                 command: "collie plugin install --path ./my-plugin",
               },
               {
@@ -104,7 +104,7 @@ export const plugins: Post = {
           {
             kind: "list",
             items: [
-              "No plug-in catalog has been published yet. The **Descobrir** tab and `collie plugin install-catalog` stay unused until one is.",
+              "No plug-in catalog has been published yet. The **Discover** tab and `collie plugin install-catalog` stay unused until one is.",
               "Hooks reach Claude terminals only, not Cursor or Codex.",
               "A `stop` block stops the end of a turn once; a continued Stop is never blocked again. Hook text is cut at 2,000 characters per plug-in, 4,000 in all.",
               "Phase 1 panels are web UI only: no network allow-list, no project write. Those wait for later phases.",

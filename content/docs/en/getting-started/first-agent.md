@@ -3,7 +3,7 @@ title: "Your first agent"
 description: "A Shepherd terminal that summons other agents, hands them work and reads their replies."
 ---
 
-An agent in Collie is a terminal on the canvas running an agent CLI: Claude Code, Codex, Cursor or a command of your own. Any terminal can work alone. The useful setup is one **Shepherd** ("Pastor"): a terminal you mark as such, that calls other agents, gives them a task and gets the answer back. You talk to one; it coordinates the rest.
+An agent in Collie is a terminal on the canvas running an agent CLI: Claude Code, Codex, Cursor or a command of your own. Any terminal can work alone. The useful setup is one **Shepherd**: a terminal you mark as such, that calls other agents, gives them a task and gets the answer back. You talk to one; it coordinates the rest.
 
 This page creates a Shepherd, has it summon a worker and ask it something, and shows how to read and end what it started. The [Shepherd and terminals](/docs/concepts/shepherd-and-terminals) page explains the rules behind each step.
 
@@ -12,18 +12,18 @@ This page creates a Shepherd, has it summon a worker and ask it something, and s
 ```steps
 items:
   - title: Open the new terminal sheet
-    result: Right-click on the canvas, or ⌘K → **Novo terminal** ("New terminal").
+    result: Right-click on the canvas, or ⌘K → **New terminal**.
   - title: Pick the agent
-    result: One card per preset — **Claude**, **Codex**, **Cursor**, **Shell** (`zsh`) or **Próprio** ("custom", your own command).
+    result: One card per preset — **Claude**, **Codex**, **Cursor**, **Shell** (`zsh`) or **Custom** (your own command).
   - title: Name it and pick its folder
-    result: The **Pasta** ("Folder") is your project. In a paddock, the folder is the paddock's worktree.
-  - title: Check Pastor
-    result: "\"Pode chamar agentes, abrir painéis e criar cercados\": it can call agents, open panels and create paddocks, and reaches only what is leashed to it."
+    result: The **Folder** is your project. In a paddock, the folder is the paddock's worktree.
+  - title: Check Shepherd
+    result: "\"Can summon agents, open panels and create paddocks. It only reaches whoever is connected to it by a leash.\""
   - title: Create it
-    result: "**Criar terminal** (\"Create terminal\"). The node shows the **Pastor** tag."
+    result: "**Create terminal**. The node shows the **Shepherd** tag."
 ```
 
-Leave **Terminal livre (sem sandbox)** ("free terminal, no sandbox") off. A free terminal sees and changes everything you can, and no leash reaches it: it cannot summon, and nobody can ask it anything. It is only for your own work.
+Leave **Free terminal (no sandbox)** off. A free terminal sees and changes everything you can, and no leash reaches it: it cannot summon, and nobody can ask it anything. It is only for your own work.
 
 Claude Code may ask whether to trust the folder the first time. The node then shows that it needs attention: answer in the terminal.
 
@@ -83,11 +83,11 @@ In the **Trilho** ("Rail") layout, the side panel shows the agent tree: the Shep
 collie dismiss reader
 ```
 
-`dismiss` kills a terminal leashed to the Shepherd. Asks the dismissed terminal still owed fail with "Terminal 'reader' was dismissed before answering this ask: ask its replacement", and `dismiss` returns their ids in `failedAsks`. In the app, **Encerrar ramo…** ("End branch") on a node removes it together with everything it summoned.
+`dismiss` kills a terminal leashed to the Shepherd. Asks the dismissed terminal still owed fail with "Terminal 'reader' was dismissed before answering this ask: ask its replacement", and `dismiss` returns their ids in `failedAsks`. In the app, **End branch…** on a node removes it together with everything it summoned.
 
 ## Leash by hand
 
-Leashes are the only permission between terminals: a terminal reaches exactly the terminals and panels it is leashed to. To leash two nodes yourself, drag from the small ring in a node's title bar to the other node. A Shepherd can leash two terminals that are both leashed to it with `collie leash a b`, and ask you for one it does not reach with `collie leash request <name> --reason "…"`, which shows a bar over the Shepherd's node with **Conectar** ("Connect") and **Recusar** ("Decline").
+Leashes are the only permission between terminals: a terminal reaches exactly the terminals and panels it is leashed to. To leash two nodes yourself, drag from the small ring in a node's title bar to the other node. A Shepherd can leash two terminals that are both leashed to it with `collie leash a b`, and ask you for one it does not reach with `collie leash request <name> --reason "…"`, which shows a bar over the Shepherd's node with **Connect** and **Decline**.
 
 ## Next
 

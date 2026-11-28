@@ -23,7 +23,7 @@ body: "The auto-land was validated end to end in a throwaway repository (scenari
 
 The factory reads the same [`collie-work.json`](/docs/reference/collie-work-json) as the loop, always **as committed
 at the base**, never from the agent's tree. It runs inside the loop: review, acceptance and the land conditions are steps
-of `collie work run`. A [paddock](/docs/concepts/paddocks-and-worktrees) gets a persistent "cercado fábrica" mark that
+of `collie work run`. A [paddock](/docs/concepts/paddocks-and-worktrees) gets a persistent "factory paddock" mark that
 only you set. The results land in the [work log](/docs/features/work-log) as notes, journal events and an immutable
 summary.
 
@@ -121,7 +121,7 @@ items:
     result: "Refused unless the profile is valid with `static` and `judge` at 1 or more. Never by MCP or an agent terminal."
   - title: Run with the land
     command: collie work run --max 6 --auto-land
-    result: "The card says `AUTO-LAND no fim` with the gate, the CI and the local merge."
+    result: "The card says `AUTO-LAND at the end` with the gate, the CI and the local merge."
 ```
 
 `--auto-land` needs a factory paddock, a committed profile with a `gate`, and review on. When every task is done, the

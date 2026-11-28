@@ -3,7 +3,7 @@ title: "Paddocks and worktrees"
 description: "The Pasture, paddocks as git worktrees, folder paddocks, land, and where fields and loop lanes fit."
 ---
 
-Collie isolates work with git worktrees. Your repository's own checkout is the **Pasture** ("Pasto"). Each **paddock** ("cercado") is a second worktree of the same repository, on its own branch, in `.collie/paddocks/<name>`. Agents in a paddock edit and commit there; your checkout does not change until you land the paddock.
+Collie isolates work with git worktrees. Your repository's own checkout is the **Pasture**. Each **paddock** is a second worktree of the same repository, on its own branch, in `.collie/paddocks/<name>`. Agents in a paddock edit and commit there; your checkout does not change until you land the paddock.
 
 This page explains the model and the rules around it. To make one step by step, see [your first paddock](/docs/getting-started/first-paddock).
 
@@ -25,7 +25,7 @@ Collie records each paddock with its name, the repository root, its path, its br
 
 ## The Pasture
 
-On the canvas, the Pasture holds the terminals and panels that are in no paddock. In the **Trilho** ("Rail") layout it is not a fixed entry: it shows only while it holds something, when it is selected, or when there is no paddock. In **Compacta** it is always the "Pasto" chip.
+On the canvas, the Pasture holds the terminals and panels that are in no paddock. In the **Trilho** ("Rail") layout it is not a fixed entry: it shows only while it holds something, when it is selected, or when there is no paddock. In **Compacta** it is always the "Pasture" chip.
 
 Deleting a paddock sends its canvas panels to the Pasture; its stopped terminal records leave the paddock and point back to the repository root.
 
@@ -37,13 +37,13 @@ Agents also commit in the paddock as usual. Nothing in a paddock touches `.git/h
 
 ## Folder paddocks
 
-A paddock can also be any folder, git or not: turn off **Isolar numa branch (worktree)** in the sheet, pick a non-git folder, or run `collie paddock create <name> --folder <path>`. Agents work in the folder in place. A folder paddock has no branch, so no land, no PR and no work log closing on merge; deleting it removes only Collie's record.
+A paddock can also be any folder, git or not: turn off **Isolate on a branch (worktree)** in the sheet, pick a non-git folder, or run `collie paddock create <name> --folder <path>`. Agents work in the folder in place. A folder paddock has no branch, so no land, no PR and no work log closing on merge; deleting it removes only Collie's record.
 
 Use it for a folder outside git (notes, a design export) or when you want agents in your checkout on purpose.
 
 ## Landing
 
-A land integrates the paddock's branch into its base branch, in the Pasture. The modes are **Merge** (`--no-ff`, the default), **Squash**, **Rebase** and **Abrir PR** ("Open PR": push and `gh pr create`, yours alone). Before it starts, Collie requires:
+A land integrates the paddock's branch into its base branch, in the Pasture. The modes are **Merge** (`--no-ff`, the default), **Squash**, **Rebase** and **Open PR** (push and `gh pr create`, yours alone). Before it starts, Collie requires:
 
 - no uncommitted changes in the paddock;
 - no uncommitted changes in the Pasture (memory files aside);
@@ -74,7 +74,7 @@ A field's sandbox is strict and its own: it writes its tree and its branch, and 
 | Set status | you, the creating Shepherd, or a terminal in the paddock |
 | Land (merge, squash, rebase) / delete | you, or the Shepherd that created it |
 | Land as PR | you only |
-| Mark it "Cercado fábrica" (factory paddock) | you only, never an agent ([Factory](/docs/features/factory)) |
+| Mark it "Factory paddock" | you only, never an agent ([Factory](/docs/features/factory)) |
 
 A sub-Shepherd cannot create paddocks: it stays in its summoner's.
 

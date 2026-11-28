@@ -82,7 +82,7 @@ Hooks never fail the agent: errors go to `~/Library/Logs/Collie/hooks.log`. Curs
 ## What survives what
 
 - **Closing the app:** nothing stops. Terminals and loops keep running in the service; the canvas reconnects when you open it again.
-- **Restarting the service** (after an update, or **Reiniciar serviço**): the open terminals close. The workspace, paddocks, memory and work are on disk and come back.
+- **Restarting the service** (after an update, or **Restart service**): the open terminals close. The workspace, paddocks, memory and work are on disk and come back.
 - **Updating the app:** the old service keeps running until you restart it. Hooks and the MCP server already come from the new version.
 
 ## Related

@@ -5,7 +5,7 @@ description: "The background queue in the daemon that turns conversations and co
 
 The curator is the part of [Memory](/docs/features/memory) that needs a model. It reads short chunks of what happened (a correction you typed, the new part of a conversation, a memory someone flagged as wrong) and answers with a list of operations: create this, retire that, merge these two. The daemon checks every operation and applies it. The model never writes a file, runs a tool or sees your repository.
 
-It runs in the [daemon](/docs/internals/daemon-and-socket), one job at a time, through the `claude` or `cursor-agent` CLI already logged in on your Mac. You choose which in Preferences › "Memória", section "Curador da memória".
+It runs in the [daemon](/docs/internals/daemon-and-socket), one job at a time, through the `claude` or `cursor-agent` CLI already logged in on your Mac. You choose which in Preferences › "Memory", section "Memory curator".
 
 ## What it does
 
@@ -32,7 +32,7 @@ items:
   - title: Idle
     result: "10 min after a Claude agent stops, if the chunk has at least 3 messages of yours. Cursor transcripts are checked every 30 s."
   - title: Forced
-    result: "On compaction, at session end, when a work closes (`collie work done` or a merge), and when you ask: `collie memory capture` or \"Salvar na memória\" in the node menu."
+    result: "On compaction, at session end, when a work closes (`collie work done` or a merge), and when you ask: `collie memory capture` or \"Save to memory\" in the node menu."
   - title: Once
     result: "Each chunk is read once. It goes to the terminal's lot, else its project, else the global store."
 ```
@@ -45,9 +45,9 @@ Jobs are JSON files in `<root>/curator/jobs/` (0600 files in a 0700 folder). The
 
 - **Attempts.** A job gets 3. The attempt is written before the call, so a crash still counts. After 3 failures the job goes to `curator/failed/`, where it is deleted after 7 days.
 - **Environment failures are free.** A call blocked by the sandbox, with no network or name resolution (`getaddrinfo`, `ENOTFOUND`, …), without its working folder, or with the provider's quota spent does not spend an attempt: the job waits for the next tick. A quota with no retry time waits 30 min.
-- **Pause.** The curator keeps the last 20 calls per provider in memory. With 10 bad ones (junk answers, environment failures) the provider is paused with "saída inválida em X de Y (troque de modelo)". The count resets on a restart and on a provider or model change.
+- **Pause.** The curator keeps the last 20 calls per provider in memory. With 10 bad ones (junk answers, environment failures) the provider is paused with "invalid output in X of Y (switch model)". The count resets on a restart and on a provider or model change.
 - **Size.** At most 200 jobs waiting; a new correction pushes out the oldest proposals job. The same job within 60 s is queued once.
-- **Daily cap.** None by default. In "Limite" you can set jobs per day ("vazio: sem limite; 0: desligado"). With a cap, its last quarter is kept for corrections.
+- **Daily cap.** None by default. In "Limit" you can set jobs per day ("empty: no limit; 0: off"). With a cap, its last quarter is kept for corrections.
 
 ## One call
 
@@ -82,12 +82,12 @@ Each call runs under its own Seatbelt profile that denies by default. It reads s
 
 | | Claude | Cursor |
 |---|---|---|
-| Trust | Full: operations apply | Limited: creating becomes a proposal; activating, deleting or rewriting becomes a question ("Precisa de você") |
+| Trust | Full: operations apply | Limited: creating becomes a proposal; activating, deleting or rewriting becomes a question ("Needs you") |
 | Consent | Not asked on a subscription login; asked on a usage-billed or unknown login | Always asked first |
-| Login | The `claude` login on this Mac | "Entrar no Cursor para o curador", a login only for the curator |
+| Login | The `claude` login on this Mac | "Log in to Cursor for the curator", a login only for the curator |
 | Cost | Tokens and cost recorded | Tokens recorded, no cost |
 
-The consent dialog is "Enviar dados ao curador?". "Testar com uma chamada…" makes 3 calls with synthetic data, which count against today's cap, and writes nothing to memory.
+The consent dialog is "Send data to the curator?". "Test with a call…" makes 3 calls with synthetic data, which count against today's cap, and writes nothing to memory.
 
 ## What happens to a memory
 
@@ -98,7 +98,7 @@ The curator is one input to the memory lifecycle. The numbers:
 | Provisional | A new project memory. Archived (reversibly) if nobody uses it: 21 days for decisions, 60 for pitfalls and procedures. Feedback never expires. |
 | Earned | 2 useful uses on 2 different days, in 2 different sessions. |
 | Long-term | 8 useful uses on 4 different days over at least 14 days, not contested in 30 days, and confirmed by a `verifyPromotion` job. At most 12 per project. |
-| Contested | Flagged `--wrong` or `--outdated`. The curator re-checks: retired if wrong, flags cleared if still true. With no model available, a failed file or commit check archives it. 14 days contested with no verdict goes to "Precisa de você". |
+| Contested | Flagged `--wrong` or `--outdated`. The curator re-checks: retired if wrong, flags cleared if still true. With no model available, a failed file or commit check archives it. 14 days contested with no verdict goes to "Needs you". |
 | Proposal | A work-capture proposal 14 days old whose checks still pass, from a full-trust curator, becomes active. |
 
 Pinned memories and memories you edited stay out of this cycle: a change to them becomes a question. The curator never retires your feedback or procedures.
@@ -106,7 +106,7 @@ Pinned memories and memories you edited stay out of this cycle: a change to them
 ```callout
 kind: note
 title: Watching it
-body: "`collie memory stats` and the \"Observabilidade\" tab of the Memory panel show each call's kind, tokens, cost and duration. Two alerts: \"Curador falhando\" (jobs in `failed/`, or 3 or more failed calls in the period) and \"Fila do curador parada\" (jobs waiting and no call in 24 h)."
+body: "`collie memory stats` and the \"Observability\" tab of the Memory panel show each call's kind, tokens, cost and duration. Two alerts: \"Curator failing\" (jobs in `failed/`, or 3 or more failed calls in the period) and \"Curator queue stalled\" (jobs waiting and no call in 24 h)."
 ```
 
 ## Related

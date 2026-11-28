@@ -82,15 +82,15 @@ collie memory flag 3fa2 --outdated "the store moved to Sources/Work in 0.1.8"
 ```
 
 The id can be the full one or a prefix of 4 or more characters. `--useful` counts as a use. `--wrong` and `--outdated`
-mark the memory `(contestada)` and ask the curator for a new check.
+mark the memory `(contested)` and ask the curator for a new check.
 
 ### Proposals and conversation capture
 
-When a work closes, and at the end of a session, Collie proposes memories. They wait in the "Memória" panel, under
-"Revisar" › "Propostas", until you approve, edit or discard them; after 14 days without review they are discarded
+When a work closes, and at the end of a session, Collie proposes memories. They wait in the "Memory" panel, under
+"Review" › "Proposals", until you approve, edit or discard them; after 14 days without review they are discarded
 (restorable). The curator also reads the new part of each Claude or Cursor conversation (your text and the agent's,
 no tool output, no secrets) and saves up to 5 decisions and pitfalls as active memories. You can ask for it with
-`collie memory capture` or "Salvar na memória" in the node's menu.
+`collie memory capture` or "Save to memory" in the node's menu.
 
 ## Lots and the board
 
@@ -113,7 +113,7 @@ returns to the injection.
 
 `collie memory stats [--since 7d|24h|2w|<ISO date>]` shows coverage (prompts with at least one memory), injections and
 tokens per day, the most used, the **dead** ones (more than 30 days without injection), repeated corrections and the
-curator's cost. The "Observabilidade" tab of the "Memória" panel shows the same, with **Exportar JSON**. Events are
+curator's cost. The "Observability" tab of the "Memory" panel shows the same, with **Export JSON**. Events are
 written to `~/Library/Application Support/Collie/metrics/`, never with memory or conversation text.
 
 ```callout

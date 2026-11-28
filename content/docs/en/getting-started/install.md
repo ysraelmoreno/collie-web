@@ -23,10 +23,10 @@ items:
   - title: Drag Collie.app to /Applications
     result: Do this **before** the first launch.
   - title: Open Collie
-    result: The app asks to install its background service. Click **Continuar** ("Continue").
+    result: The app asks to install its background service. Click **Continue**.
 ```
 
-The service has to start from `/Applications`. `collied` runs under launchd, and if the app sits in `~/Documents`, `~/Desktop` or `~/Downloads`, macOS's folder permission (TCC) blocks it. The app detects this and says so: "Mova o Collie.app para /Applications…" ("Move Collie.app to /Applications").
+The service has to start from `/Applications`. `collied` runs under launchd, and if the app sits in `~/Documents`, `~/Desktop` or `~/Downloads`, macOS's folder permission (TCC) blocks it. The app detects this and says so: "Move Collie.app to /Applications: …".
 
 ```callout
 kind: note
@@ -34,7 +34,7 @@ title: Why a background service
 body: The consent sheet says it plainly — `collied` keeps your terminals alive even with the app closed. Quit the app and the agents keep working; open it again and the canvas reconnects to them.
 ```
 
-If you click **Sair** ("Quit") on that sheet, nothing is installed and the app closes.
+If you click **Quit** on that sheet, nothing is installed and the app closes.
 
 ## What gets installed where
 
@@ -63,9 +63,9 @@ Collie's own variables win over yours, and `collie` always comes first on the ag
 
 ## Updating
 
-Since 0.2.3 the app updates itself through Sparkle: it checks the release feed, downloads the dmg, verifies its signature and Apple team, installs and relaunches. If an agent is mid-turn, the relaunch waits for you ("Atualizar mesmo assim" / "Depois"). In **Preferências › Atualizações** ("Preferences › Updates") you have **Procurar agora** ("Check now") and the automatic check switch.
+Since 0.2.3 the app updates itself through Sparkle: it checks the release feed, downloads the dmg, verifies its signature and Apple team, installs and relaunches. If an agent is mid-turn, the relaunch waits for you ("Atualizar mesmo assim" / "Depois"). In **Preferences › Updates** you have **Check now** and the automatic check switch.
 
-The service keeps running the old version until it restarts, so open terminals are not killed by an update. The app shows a notice with **Reiniciar serviço** ("Restart service"); restarting closes the open terminals, and Collie never does it by itself. From a shell:
+The service keeps running the old version until it restarts, so open terminals are not killed by an update. The app shows a notice with **Restart service**; restarting closes the open terminals, and Collie never does it by itself. From a shell:
 
 ```sh
 launchctl kickstart -k gui/$(id -u)/dev.collie.daemon

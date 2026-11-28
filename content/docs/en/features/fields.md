@@ -36,7 +36,7 @@ items:
     result: Merged into the paddock's branch, and the gate runs again.
 ```
 
-The agent's orientation tells it: `Field "<name>" (branch collie/field/<name>): commite aqui; o Pastor integra.`
+The agent's orientation tells it: `Field "<name>" (branch collie/field/<name>): commit here; the Shepherd integrates.`
 
 ### Refusals
 
@@ -70,7 +70,7 @@ reason and the field stays `ready`. On a conflict or a broken gate the merge is 
 **`field drop <name> [--keep-branch]`** dismisses the agent and removes the worktree. Without `--keep-branch`, the code is
 kept as a patch and the branch deleted.
 
-**Dismissing the agent** (`collie dismiss`, "Encerrar ramo", the cascade) writes what is not committed (tracked and
+**Dismissing the agent** (`collie dismiss`, "End branch", the cascade) writes what is not committed (tracked and
 untracked, not ignored) to `<root>/fields/<name>-wip.patch`, removes the worktree and **keeps the branch**. The Shepherd
 gets a line with the branch and the patch.
 

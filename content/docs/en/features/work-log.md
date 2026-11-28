@@ -1,11 +1,11 @@
 ---
 title: "Work log"
-description: "What each agent is doing, kept by the daemon: tasks, jobs, notes and commits, plus the Trabalho panel, status questions and summaries."
+description: "What each agent is doing, kept by the daemon: tasks, jobs, notes and commits, plus the Work panel, status questions and summaries."
 ---
 
 The work log is the daemon's record of what each terminal is doing. Per terminal there is one active **work** with its
 tasks, jobs (subagents and background shells), notes and commits. Claude terminals fill it on their own through hooks;
-any agent can also write to it with `collie work …`. You read it in the **Trabalho** (Work) panel, with
+any agent can also write to it with `collie work …`. You read it in the **Work** panel, with
 `collie work status`, or as a summary that costs no tokens.
 
 Use it to see where an agent stands without asking it, to hand a session over to the next one, and as the base for the
@@ -73,16 +73,16 @@ collie work done --reason "merged by hand"
 was. `collie work list [--closed]` and `collie work get <id>` read works; `work reopen` reopens the last one closed. See
 the [CLI reference](/docs/reference/cli) for every flag.
 
-## The Trabalho panel
+## The Work panel
 
-The **Trabalho** plug-in (right dock) shows, per work of the workspace: title, terminal · branch, count tags by state,
+The **Work** plug-in (right dock) shows, per work of the workspace: title, terminal · branch, count tags by state,
 tasks and jobs on click, and an alert icon when a job is `gone`/`unknown` or an approval is pending. The "…" menu of a
-work has **Recolocar no trilho** and **Fechar…**; closed works stay collapsed, with "Reabrir". While a loop runs, the
-same menu has **Parar laço**.
+work has **Put back on track** and **Close…**; closed works stay collapsed, with "Reopen". While a loop runs, the
+same menu has **Stop loop**.
 
 ### Status questions cost no tokens
 
-The buttons "Onde estamos", "O que travou" and "O que está rodando" are answered by the daemon from the record, without
+The buttons "Where we are", "What is stuck" and "What is running" are answered by the daemon from the record, without
 touching the agent. Typed text counts only as an exact phrase (no accents or capitals: `onde estamos`, `status`,
 `o que travou`, `rodando`…), with at most filler words at the end (`agora`, `por favor`, `pf`…). Anything else may be an
 instruction and goes to the agent unchanged.
@@ -90,7 +90,7 @@ instruction and goes to the agent unchanged.
 ### Chat routing
 
 `@name` sends the rest of the text to that terminal. Without `@`, with a work selected, it goes to the work's Shepherd
-(else the work's terminal). Without `@` and without a work: "Escolha um trabalho ou comece com @nome.". A message is
+(else the work's terminal). Without `@` and without a work: "Pick a work or start with @name.". A message is
 delivered after the agent has been quiet for 2 s.
 
 ### Approvals
@@ -101,14 +101,14 @@ otherwise nothing is typed. While an approval is pending, the chat does not type
 
 ### Put back on track
 
-**Recolocar no trilho** (or `collie work rerail`) types into the agent a block with only the live state: tasks in
+**Put back on track** (or `collie work rerail`) types into the agent a block with only the live state: tasks in
 progress and open, running jobs and the 5 newest decisions, at most 2000 characters. It is refused while an approval is
 pending.
 
 ## Summaries
 
-`collie work summary [--id <work>] [--natural]` builds a summary **from the record only**: "Feito", "Para depois",
-"Em aberto" (or "Não feito" when closed) and "Onde parou". In the panel, the exact word `resumo` in the chat does the
+`collie work summary [--id <work>] [--natural]` builds a summary **from the record only**: "Done", "For later",
+"Open" (or "Not done" when closed) and "Where it stopped". In the panel, the exact word `resumo` in the chat does the
 same. `--natural` asks the on-device model for a plain-language rewrite; it needs macOS 26 with Apple Intelligence on,
 runs on the machine with no network, and falls back to the record after 10 s.
 

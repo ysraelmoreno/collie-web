@@ -203,7 +203,7 @@ const en: ChangelogCopy = {
         {
           area: "plugins",
           title: "Plug-in marketplace, phase 1",
-          body: 'The "Descobrir" tab installs and updates plug-ins from a signed catalog, and checks each package before installing it. A plug-in from another author says so on its card and in the install confirmation. No catalog is published yet, so the tab stays empty for now.',
+          body: 'The "Discover" tab installs and updates plug-ins from a signed catalog, and checks each package before installing it. A plug-in from another author says so on its card and in the install confirmation. No catalog is published yet, so the tab stays empty for now.',
         },
       ],
       items: [
@@ -235,7 +235,7 @@ const en: ChangelogCopy = {
         {
           k: "fix",
           area: "loop",
-          t: '"Cercado fábrica" says why it is disabled: off a git repository it shows "Precisa de um repositório git."',
+          t: '"Factory paddock" says why it is disabled: off a git repository it shows "Precisa de um repositório git."',
         },
         {
           k: "fix",
@@ -282,7 +282,7 @@ const en: ChangelogCopy = {
         {
           k: "imp",
           area: "updates",
-          t: 'Preferências › Atualizações shows "Procurar agora" and the automatic-check switch. macOS asks for the admin password when `/Applications` needs it.',
+          t: 'Preferences › Updates shows "Check now" and the automatic-check switch. macOS asks for the admin password when `/Applications` needs it.',
         },
         {
           k: "imp",
@@ -318,7 +318,7 @@ const en: ChangelogCopy = {
         {
           k: "fix",
           area: "memory",
-          t: '"Memória" panel on a fresh install: the global scope showed `repo … does not exist`, because its folder is only created by the first write. It is now accepted before the folder exists.',
+          t: '"Memory" panel on a fresh install: the global scope showed `repo … does not exist`, because its folder is only created by the first write. It is now accepted before the folder exists.',
         },
       ],
     },
@@ -410,7 +410,7 @@ const en: ChangelogCopy = {
         {
           k: "new",
           area: "agents",
-          t: 'A Shepherd can summon a sub-Shepherd (`summon --shepherd`); the agent tree nests it with the "Pastor" seal and "Encerrar ramo…" (Close branch).',
+          t: 'A Shepherd can summon a sub-Shepherd (`summon --shepherd`); the agent tree nests it with the "Shepherd" seal and "End branch…".',
         },
         {
           k: "new",

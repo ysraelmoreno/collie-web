@@ -9,7 +9,7 @@ These are recommendations, not rules the app enforces. Where the app does enforc
 
 ## Talk to one Shepherd
 
-Keep one terminal you talk to, marked **Pastor**, and let it summon the rest. You give the goal once; the Shepherd splits it, hands each part to a terminal with `collie summon`, and brings you the answers.
+Keep one terminal you talk to, marked **Shepherd**, and let it summon the rest. You give the goal once; the Shepherd splits it, hands each part to a terminal with `collie summon`, and brings you the answers.
 
 - **Delegate to terminals, not to the agent's own subagents.** A summoned terminal is on the canvas, has its own sandbox, its own work log and shows up in the agent tree. A subagent inside the Shepherd's session is invisible to all of that.
 - **Name terminals after their job** (`api`, `tests`, `docs`), not `agent-2`. Names are how you, the Shepherd and the lot board refer to them.
@@ -64,7 +64,7 @@ Every terminal runs in a Seatbelt sandbox, but the default mode is **open**: age
 - **Switch to strict** in Preferences when agents handle untrusted input. In strict mode a terminal writes only in its project (its paddock's worktree), and secrets like `~/.ssh` and `~/.aws` are closed to reading too.
 - **Don't start a terminal in `~`.** Its project becomes your whole home folder; the new terminal sheet warns you.
 - **Ask, don't work around.** A blocked write becomes a card; an agent asks with `collie access request <path> --write --reason "…"` and waits for your click.
-- **Keep free terminals for yourself.** "Terminal livre (sem sandbox)" sees everything you can, and no leash reaches it.
+- **Keep free terminals for yourself.** "Free terminal (no sandbox)" sees everything you can, and no leash reaches it.
 
 The [Sandbox](/docs/features/sandbox) page lists what each mode closes and the risks it leaves open.
 
@@ -99,7 +99,7 @@ A work also closes by itself when its branch is landed.
 
 ## Keep the app as the admin
 
-Settings, sandbox grants, plug-in installs and service restarts belong to you, in the app. The service refuses the admin token from inside any Collie terminal, so an agent that "needs admin" is asking you for something: give it a card, not a workaround. Restart the service only when you mean it: **Reiniciar serviço** closes every open terminal.
+Settings, sandbox grants, plug-in installs and service restarts belong to you, in the app. The service refuses the admin token from inside any Collie terminal, so an agent that "needs admin" is asking you for something: give it a card, not a workaround. Restart the service only when you mean it: **Restart service** closes every open terminal.
 
 ## Related
 

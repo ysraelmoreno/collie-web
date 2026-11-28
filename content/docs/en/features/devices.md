@@ -3,7 +3,7 @@ title: "Devices"
 description: "Android devices, emulators and iOS Simulators on the canvas, driven by agents with collie device."
 ---
 
-The **"Dispositivo"** (Device) panel shows the screen of an Android device or emulator, or of an iOS Simulator, on the
+The **"Device"** panel shows the screen of an Android device or emulator, or of an iOS Simulator, on the
 canvas, with mouse and keyboard. Agents drive the same device with `collie device …`: they read the screen as groups of
 elements with refs, tap, swipe, type, read the log and install apps. The daemon runs these commands, through `adb` on
 Android and `simctl` and AXe on iOS.
@@ -23,16 +23,16 @@ items:
     result: "On a phone, turn on Developer options → USB debugging and accept the Mac's key. The device shows as `device`."
   - title: Open the panel
     command: collie panel open device --serial <serial>
-    result: "In the app, \"Abrir painel…\" → \"Dispositivo\". Without `--serial`, the only device online."
+    result: "In the app, \"Open panel…\" → \"Device\". Without `--serial`, the only device online."
 ```
 
 The screen is scrcpy video. In the panel, click or drag is a touch, scrolling scrolls, and the keyboard types when the
-panel has focus (accents too). The bar has "Voltar", "Início" and "Recentes" (Back, Home, Recents). With no device the
-panel shows the state and **"Reconectar"**.
+panel has focus (accents too). The bar has "Back", "Home" and "Recents". With no device the
+panel shows the state and **"Reconnect"**.
 
-**No Android SDK yet?** Preferences → Android installs it without Android Studio: **"Instalar"** first fetches the
+**No Android SDK yet?** Preferences → Android installs it without Android Studio: **"Install"** first fetches the
 Temurin JDK (if there is no 17+) and the Command-line Tools, then shows Google's licenses for you to read and accept
-(**"Recusar"** downloads nothing more), then platform-tools, the emulator and a system image. An Android Studio SDK
+(**"Decline"** downloads nothing more), then platform-tools, the emulator and a system image. An Android Studio SDK
 already on the Mac is reused.
 
 ## Emulators and `collie-lite`
@@ -43,17 +43,17 @@ and closing the panel or stopping the service leaves it on.
 
 For Macs with little CPU and RAM, `collie device lite create` (app only) creates the `collie-lite` AVD: 720×1280, 1.5 GB,
 2 cores, no camera, audio or sensors, host GPU. It needs the Command-line Tools and a `google_apis` arm64 image already
-installed; Collie downloads nothing for it. In Preferences → Android, **"Criar emulador leve"** does the same and
-**"Remover"** deletes it.
+installed; Collie downloads nothing for it. In Preferences → Android, **"Create lightweight emulator"** does the same and
+**"Remove"** deletes it.
 
 ## Set up the iOS Simulator
 
 1. Xcode 26+ with an iOS runtime (`xcrun simctl list devices` lists simulators).
 2. AXe: `brew install cameroncooke/axe/axe` (tested with AXe 1.8.0).
-3. "Abrir painel…" → "Dispositivo": simulators show as `iPhone 16e — iOS 26.3`, the ones that are off with
-   "(desligado)". Opening one boots it (up to about 2 minutes). A Shepherd: `collie panel open device --serial <UDID>`.
+3. "Open panel…" → "Device": simulators show as `iPhone 16e — iOS 26.3`, the ones that are off with
+   "(off)". Opening one boots it (up to about 2 minutes). A Shepherd: `collie panel open device --serial <UDID>`.
 
-The bar has "Início" and "Bloquear" (Home, Lock). The same `collie device …` commands work, with coordinates in
+The bar has "Home" and "Lock". The same `collie device …` commands work, with coordinates in
 **points**, not pixels; `collie device list` shows `platform: "ios"` and the UDID as `serial`.
 
 ## Reading the screen

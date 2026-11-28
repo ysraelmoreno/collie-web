@@ -24,9 +24,9 @@ collie mcp
 | `0` | Done (also for help). |
 | `1` | The daemon or the command refused. Also: `factory doctor` below `--min`, a refused `work plan lint`, a `factory ratchet check` that changed. |
 | `2` | Usage error: unknown command or flag, missing argument. The usage line goes to stderr. |
-| `3` | The daemon is not running ("daemon não está rodando (collied)"). |
+| `3` | The daemon is not running ("daemon is not running (collied)"). |
 
-Errors go to stderr prefixed with `collie: `. A command the daemon does not know yet says `<command>: reinicie o serviço para usar isto`: restart the service.
+Errors go to stderr prefixed with `collie: `. A command the daemon does not know yet says `<command>: restart the service to use this`: restart the service.
 
 ## Agents and terminals
 

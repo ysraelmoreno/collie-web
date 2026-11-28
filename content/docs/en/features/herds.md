@@ -21,16 +21,16 @@ open by hand: Design, Browser and the rest. Herds you save are part of the data 
 
 | Herd | Team | Panels | Paddock |
 |---|---|---|---|
-| "Feature fullstack" | Shepherd, backend, interface and reviewer | Design and Browser | Yes |
-| "Feature com design" | Shepherd, designer, interface and tester | Design and Browser | Yes |
-| "Investigar bug" | Shepherd, investigator and the one who writes the failing test | none | No |
+| "Fullstack feature" | Shepherd, backend, interface and reviewer | Design and Browser | Yes |
+| "Feature with design" | Shepherd, designer, interface and tester | Design and Browser | Yes |
+| "Investigate bug" | Shepherd, investigator and the one who writes the failing test | none | No |
 
-Each terminal comes with a role written as its first prompt (in Portuguese, as the app ships it). Built-in herds cannot
+Each terminal comes with a role written as its first prompt. Built-in herds cannot
 be replaced or removed.
 
 ## Save a herd
 
-From the canvas menu or ⌘K: "Salvar canvas como rebanho…" or, with items selected, "Salvar seleção como rebanho…". Only
+From the canvas menu or ⌘K: "Save canvas as herd…" or, with items selected, "Save selection as herd…". Only
 allowed state goes in:
 
 - from the Design panel, the file and its storage;
@@ -45,11 +45,11 @@ environment variables, absolute paths and `cwd`.
 ```steps
 items:
   - title: Open the herds sheet
-    result: "⌘K › \"Aplicar rebanho…\", the REBANHOS section of the side panel, or \"Aplicar rebanho aqui…\" on the canvas."
+    result: "⌘K › \"Aplicar rebanho…\", the REBANHOS section of the side panel, or \"Apply herd here…\" on the canvas."
   - title: Read the preview
-    result: "It lists everything that will be created, with each command and each prompt. **Aplicar** stays disabled until you scroll to the end (\"role até o fim da prévia\")."
+    result: "It lists everything that will be created, with each command and each prompt. **Apply** stays disabled until you scroll to the end (\"scroll to the end of the preview\")."
   - title: Name it and apply
-    result: "\"Nome (obrigatório)\" is the prefix of what it creates; \"Criar cercado\" and \"Pasta\" choose the paddock and the folder. Enter never applies."
+    result: "\"Name (required)\" is the prefix of what it creates; \"Create paddock\" and \"Folder\" choose the paddock and the folder. Enter never applies."
 ```
 
 Applied from the app, the team is born in the paddock on screen; if the herd asks for a paddock, a new one is created
@@ -77,7 +77,7 @@ prompt) and `--wantsPaddock`. Removing, importing and exporting are the app's on
 
 ## The `.collieherd` file
 
-**Exportar…** and **Importar…** in the herds sheet move a herd as a JSON file with `format: 1`.
+**Export…** and **Import…** in the herds sheet move a herd as a JSON file with `format: 1`.
 
 ```stats
 items:
@@ -97,11 +97,11 @@ title: An imported herd is not trusted
 body: "The trust screen shows each command (`preset: custom`) and each prompt before saving, and importing creates nothing until you apply. Apply sends the digest of the preview: if the herd changed since, the daemon refuses."
 ```
 
-If a saved herd with the same id exists, the screen offers **Substituir**.
+If a saved herd with the same id exists, the screen offers **Replace**.
 
 ## Pitfalls
 
 - A herd saves roles and layout, not state: no terminal history, no conversation. Write the role so a fresh agent can
   start from it.
 - Device panels do not travel in a herd. Open them after applying.
-- **Remover** sets a saved herd aside in `herds/.removed`; it is not deleted.
+- **Remove** sets a saved herd aside in `herds/.removed`; it is not deleted.

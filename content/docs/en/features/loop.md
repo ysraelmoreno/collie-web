@@ -32,7 +32,7 @@ items:
     command: collie work run --max 6 --gate "npm run lint"
     result: Returns `awaiting approval` at once. A card in the app shows the paddock, the limits and each task with its check.
   - title: Approve on the card
-    result: Only **Permitir** starts the loop. Denying, or no answer in 10 minutes, tells the Shepherd that nothing ran.
+    result: Only **Allow** starts the loop. Denying, or no answer in 10 minutes, tells the Shepherd that nothing ran.
 ```
 
 `/collie:loop` only teaches the agent the procedure. It reaches Claude terminals (a `collie` plugin passed with
@@ -107,19 +107,19 @@ body: "A task without `--scope` is exclusive and runs alone. Tasks that all touc
 
 ## Watch and stop
 
-- `collie work status` shows `em laço: <task> (tentativa 2/3)`, and with lanes one line per lane.
+- `collie work status` shows `in loop: <task> (attempt 2/3)`, and with lanes one line per lane.
 - `collie work status --events [N]` shows the loop's journal (default 20, at most 100).
 - `collie work wait --since <version>` answers when the work changes or the loop ends (default 600 s, at most 3600). Use
   it instead of waiting for a typed notice: the notice is a hint and may not arrive.
 - `collie work stop` stops after the current attempt's verdict (forced after 300 s); `--now` drops the attempt.
-- In the app, the **Trabalho** (Work) panel and the "LAÇOS" section of the side panel show the running loop.
+- In the app, the **Work** panel and the "LOOPS" section of the side panel show the running loop.
 
 Restarting the daemon stops the loop; `collie work run` again continues from the next open task.
 
 ## Trust a paddock
 
-"Sempre neste cercado" on the approval card trusts loops of that paddock: later loops start without a card and the
-Shepherd gets a notice with the tasks and checks. Only the app turns it on or off (Preferences › "Laços", **Revogar**).
+"Always in this paddock" on the approval card trusts loops of that paddock: later loops start without a card and the
+Shepherd gets a notice with the tasks and checks. Only the app turns it on or off (Preferences › "Loops", **Revoke**).
 Every other limit still applies.
 
 ## Pitfalls

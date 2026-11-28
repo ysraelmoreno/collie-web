@@ -46,17 +46,17 @@ export const loop: Post = {
             kind: "list",
             items: [
               "You list tasks. Each one has a spec (a Markdown file in your project) and a check. Both live in the work record, not in the repo, so the agent cannot edit the check that judges it.",
-              "`collie work run` returns at once with `awaiting approval`. A card in the app shows the paddock, the limits and every task with its check. Only **Permitir** (Allow) starts the loop. **Negar** (Deny), or no answer in 10 minutes, tells the Shepherd that nothing ran.",
+              "`collie work run` returns at once with `awaiting approval`. A card in the app shows the paddock, the limits and every task with its check. Only **Allow** starts the loop. **Deny**, or no answer in 10 minutes, tells the Shepherd that nothing ran.",
               "Each attempt starts a fresh agent in the paddock. The agent is dismissed before the check runs.",
               "A task passes when the check exits 0, the gate (if you set one) exits 0, there is a new commit on the same branch, and no tracked file is dirty.",
               "If it fails, the reason and the tail of the check output become a work note, so the next agent reads it. What the attempt did is saved as a patch and the worktree goes back to the starting commit. After `--tries` failures the task is deferred.",
               "The check and the loop's git run under the paddock's strict sandbox. The check gets only toolchain variables (PATH, HOME, LANG…), never tokens or `SSH_AUTH_SOCK`.",
-              'When the loop ends, the Shepherd gets a `[collie] Laço de "…" terminou: …` notice (the app\'s messages are in Portuguese). To wait for it, use `collie work wait` and read `collie work status`.',
+              'When the loop ends, the Shepherd gets a `[collie] Loop of "…" ended: …` notice. To wait for it, use `collie work wait` and read `collie work status`.',
             ],
           },
           {
             kind: "p",
-            text: 'The **Trabalho** (Work) panel shows a tag under the terminal like `em laço: <task> (tentativa 2/3) · 4/10 no total`. While the loop runs, the "…" menu has **Parar laço** (Stop loop), which is the same as `collie work stop`.',
+            text: 'The **Work** panel shows a tag under the terminal like `in loop: <task> (attempt 2/3) · 4/10 in total`. While the loop runs, the "…" menu has **Stop loop**, which is the same as `collie work stop`.',
           },
         ],
       },
@@ -86,7 +86,7 @@ export const loop: Post = {
               },
               {
                 title: "Approve on the card",
-                body: "Read the paddock, the limits and each check, then click **Permitir**.",
+                body: "Read the paddock, the limits and each check, then click **Allow**.",
               },
               {
                 title: "Follow it, or leave",
@@ -119,7 +119,7 @@ export const loop: Post = {
           },
           {
             kind: "note",
-            text: "**Sempre neste cercado** (Always in this paddock) is a switch only the app can turn on. With it on, `work run` in that paddock starts without a card and the Shepherd gets a notice with the tasks and checks. The limits, the sandbox and the clean-tree rule still apply.",
+            text: "**Always in this paddock** is a switch only the app can turn on. With it on, `work run` in that paddock starts without a card and the Shepherd gets a notice with the tasks and checks. The limits, the sandbox and the clean-tree rule still apply.",
           },
         ],
       },

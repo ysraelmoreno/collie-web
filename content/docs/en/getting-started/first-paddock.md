@@ -3,22 +3,22 @@ title: "Your first paddock"
 description: "An isolated branch in its own worktree, where agents work without touching your checkout."
 ---
 
-A paddock ("cercado" in the app) is where one piece of work happens. In a git repository it is a worktree of its own, on its own branch, so the agents in it can edit, build and commit without touching the checkout you work in. When the work is done, you land the paddock back onto the branch it came from.
+A paddock is where one piece of work happens. In a git repository it is a worktree of its own, on its own branch, so the agents in it can edit, build and commit without touching the checkout you work in. When the work is done, you land the paddock back onto the branch it came from.
 
-Make one paddock per effort: a feature, a bug, an experiment. Everything outside any paddock lives in the **Pasture** ("Pasto"): terminals and panels you opened straight on the canvas. The [concepts page](/docs/concepts/paddocks-and-worktrees) explains the model; this page is the hands-on version.
+Make one paddock per effort: a feature, a bug, an experiment. Everything outside any paddock lives in the **Pasture**: terminals and panels you opened straight on the canvas. The [concepts page](/docs/concepts/paddocks-and-worktrees) explains the model; this page is the hands-on version.
 
 ## Create it in the app
 
 ```steps
 items:
   - title: Open the new paddock sheet
-    result: The **+** in the rail, or ⌘K → **Novo cercado…** ("New paddock").
+    result: The **+** in the rail, or ⌘K → **New paddock…**.
   - title: Name it
     result: Letters, digits and `-`, up to 40 characters. The sheet shows the name it will be created with.
   - title: Pick the folder
-    result: "**Escolher pasta…** (\"Choose folder\") — your repository."
+    result: "**Choose folder…** — your repository."
   - title: Keep the worktree switch on
-    result: In a git folder, **Isolar numa branch (worktree)** ("Isolate in a branch") is on by default. Click **Criar** ("Create").
+    result: In a git folder, **Isolate on a branch (worktree)** is on by default. Click **Create**.
 ```
 
 For a repository at `~/code/shop` and a paddock named `checkout`, Collie runs the equivalent of:
@@ -41,7 +41,7 @@ Turn the switch off, or pick a folder that is not a git repository, and you get 
 
 ## Put a terminal in it
 
-With the paddock selected in the rail, create a terminal (right-click on the canvas, or ⌘K → **Novo terminal**). The sheet's **Cercado** field shows the paddock; the terminal's folder is the paddock's worktree. Its sandbox follows: in strict mode, the terminal writes only inside that worktree.
+With the paddock selected in the rail, create a terminal (right-click on the canvas, or ⌘K → **New terminal**). The sheet's **Paddock** field shows the paddock; the terminal's folder is the paddock's worktree. Its sandbox follows: in strict mode, the terminal writes only inside that worktree.
 
 Try it with a plain shell first:
 
@@ -54,7 +54,7 @@ A Shepherd can also create paddocks for you, and its summoned agents land in its
 
 ## Status
 
-Each paddock has a status, shown as a dot with its own shape in the rail: **Trabalhando** (working), **Bloqueado** (blocked), **Em revisão** (in review), **Ocioso** (idle) and **Concluído** (done). It is computed from its terminals; set by hand from the paddock's **Status** menu, it holds until that changes. An agent in the paddock can set it too:
+Each paddock has a status, shown as a dot with its own shape in the rail: **Working**, **Blocked**, **In review**, **Idle** and **Done**. It is computed from its terminals; set by hand from the paddock's **Status** menu, it holds until that changes. An agent in the paddock can set it too:
 
 ```sh
 collie paddock status checkout review
@@ -69,7 +69,7 @@ When the work is committed, land the paddock from its **Land** menu. Four modes:
 | **Merge** | `git merge --no-ff` of `collie/checkout` into the base branch (default) |
 | **Squash** | one squashed commit on the base branch |
 | **Rebase** | rebases the paddock onto the base, then fast-forwards |
-| **Abrir PR** ("Open PR") | pushes the branch to `origin` and runs `gh pr create`; needs a remote and the `gh` CLI |
+| **Open PR** | pushes the branch to `origin` and runs `gh pr create`; needs a remote and the `gh` CLI |
 
 Before merging, Collie checks that the paddock has no uncommitted changes, that your main checkout has none either, and that the main checkout is on the base branch. A conflict lists the conflicted files and aborts the merge, so nothing is left half-merged.
 
@@ -81,7 +81,7 @@ body: "If the paddock's `.collie/memory` changed, Collie commits only those file
 
 ## Delete it
 
-**Excluir…** ("Delete") in the paddock's menu removes the worktree and the branch. Collie refuses while a terminal in the paddock is running, and refuses a branch that is not merged into the base unless you force it. A deleted paddock's panels move to the Pasture.
+**Delete…** in the paddock's menu removes the worktree and the branch. Collie refuses while a terminal in the paddock is running, and refuses a branch that is not merged into the base unless you force it. A deleted paddock's panels move to the Pasture.
 
 ## From a Shepherd
 

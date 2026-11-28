@@ -92,7 +92,7 @@ body: "Fields are a preview since 0.3.0."
 
 ## The factory block
 
-`factory` is read strictly: an unknown field at any level is an error ("campo desconhecido '…' no perfil de fábrica"), and an invalid block makes `collie work run` refuse, in one line. It is applied from the base commit, never from the agent's tree.
+`factory` is read strictly: an unknown field at any level is an error ("unknown field '…' in the factory profile"), and an invalid block makes `collie work run` refuse, in one line. It is applied from the base commit, never from the agent's tree.
 
 | Key | Type | Default | Notes |
 |---|---|---|---|
@@ -124,7 +124,7 @@ body: "The factory and the auto-land are a preview since 0.2.0. An auto-land is 
 
 ## Which value wins
 
-For `work run`, an explicit flag wins over the profile, and the profile over the built-in default. `collie work status` says where each value came from: "flag", "perfil" or "padrão".
+For `work run`, an explicit flag wins over the profile, and the profile over the built-in default. `collie work status` says where each value came from: "flag", "profile" or "default".
 
 | Setting | Order |
 |---|---|
@@ -140,7 +140,7 @@ items:
   - title: From the commit
     result: "`work run` reads `collie-work.json` from `HEAD`. The file must be a regular file (not a link) of at most 16 KB."
   - title: Uncommitted changes
-    result: "\"aviso: collie-work.json tem mudanças não commitadas; o laço usa a versão do commit (HEAD), sem elas\""
+    result: "\"warning: collie-work.json has uncommitted changes; the loop uses the committed version (HEAD), without them\""
   - title: Invalid outside factory
     result: "A warning, and the loop runs with built-in defaults."
   - title: Invalid factory block
@@ -151,24 +151,24 @@ items:
 
 ## collie work config
 
-`collie work config` shows what the file in the working tree resolves to and runs nothing. It prints the path, the `gate`, `precheck`, `smoke` and `full` commands ("(não definido)" when absent), each area as the full check it becomes, and the warnings; then "Só leitura: nenhum comando do arquivo foi executado." It does not show `fields` or `factory`. With `--json` the keys are `output`, `exists`, `source`, `path`, `warnings`, `areas`, `gate`, `precheck`, `smoke` and `full`. Without a file: "nenhum collie-work.json neste projeto".
+`collie work config` shows what the file in the working tree resolves to and runs nothing. It prints the path, the `gate`, `precheck`, `smoke` and `full` commands ("(not set)" when absent), each area as the full check it becomes, and the warnings; then "Read only: no command from the file was run." It does not show `fields` or `factory`. With `--json` the keys are `output`, `exists`, `source`, `path`, `warnings`, `areas`, `gate`, `precheck`, `smoke` and `full`. Without a file: "no collie-work.json in this project".
 
 ## Errors
 
 | Case | Message |
 |---|---|
-| Over 16 KB | `collie-work.json tem N bytes; o limite é 16 KB` |
-| Not JSON | `collie-work.json não é JSON válido` |
-| Not an object | `collie-work.json precisa ser um objeto JSON ({ ... })` |
-| Wrong version | `collie-work.json tem version V; só a version 1 é aceita` |
-| Command too long | `o comando 'k' tem N caracteres; o limite é 1000` |
-| Control character | `o comando 'k' tem caractere de controle (quebra de linha, tab, NUL...)` |
-| Empty command | `o comando 'k' está vazio` |
-| `;`, `\|\|`, `#`, `&` in smoke or an area | `o comando 'k' tem 'T', que muda o sentido do check montado (área && smoke); ponha isso num script do projeto e chame o script` |
-| Bad area name | `nome de área inválido 'n': use a-z, 0-9 e '-', de 1 a 40 caracteres` |
-| Unknown area | `área 'n' não existe em collie-work.json; existem: …` |
-| `fields.max` out of range | `'fields.max' em collie-work.json é N; use de 1 a 8` |
-| A link | `collie-work.json é um link simbólico; só um arquivo regular é lido` |
+| Over 16 KB | `collie-work.json is N bytes; the limit is 16 KB` |
+| Not JSON | `collie-work.json is not valid JSON` |
+| Not an object | `collie-work.json must be a JSON object ({ ... })` |
+| Wrong version | `collie-work.json has version V; only version 1 is accepted` |
+| Command too long | `the command 'k' has N characters; the limit is 1000` |
+| Control character | `the command 'k' has a control character (line break, tab, NUL...)` |
+| Empty command | `the command 'k' is empty` |
+| `;`, `\|\|`, `#`, `&` in smoke or an area | `the command 'k' has 'T', which changes the meaning of the assembled check (area && smoke); put that in a project script and call the script` |
+| Bad area name | `invalid area name 'n': use a-z, 0-9 and '-', 1 to 40 characters` |
+| Unknown area | `area 'n' does not exist in collie-work.json; available: …` |
+| `fields.max` out of range | `'fields.max' in collie-work.json is N; use 1 to 8` |
+| A link | `collie-work.json is a symbolic link; only a regular file is read` |
 
 ## Starting points
 

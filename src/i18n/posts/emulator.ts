@@ -20,7 +20,7 @@ export const emulator: Post = {
           },
           {
             kind: "p",
-            text: "It lives in the **Dispositivo** (Device) panel, on the canvas, next to the iOS Simulator.",
+            text: "It lives in the **Device** panel, on the canvas, next to the iOS Simulator.",
           },
         ],
       },
@@ -50,7 +50,7 @@ export const emulator: Post = {
               "Opening the panel of one boots it and waits for the boot, up to 3 minutes. `collie panel open device --serial avd:collie-lite` does the same.",
               "When it starts, Collie adds `-no-audio -no-boot-anim -no-metrics`.",
               "The emulator runs in its own session, so stopping or restarting the Collie service does not take it down. Collie never shuts it down: closing the panel, or stopping the service, leaves it on.",
-              "In **Preferências → Android** (Preferences → Android), the app can install the SDK without Android Studio. It installs the Temurin JDK (if you have none at 17 or newer) and the Command-line Tools. Then it shows you the Google licenses to read and accept, and only then installs platform-tools, the emulator and a system image. An SDK that Android Studio already installed is reused, and only what is missing is installed.",
+              "In **Preferences → Android**, the app can install the SDK without Android Studio. It installs the Temurin JDK (if you have none at 17 or newer) and the Command-line Tools. Then it shows you the Google licenses to read and accept, and only then installs platform-tools, the emulator and a system image. An SDK that Android Studio already installed is reused, and only what is missing is installed.",
             ],
           },
         ],
@@ -64,11 +64,11 @@ export const emulator: Post = {
             items: [
               {
                 title: "Install the Android SDK",
-                body: 'In **Preferências → Android**, click **Instalar** (Install). Read and accept the licenses when they appear (**Recusar**, Decline, downloads nothing in the second phase). The sizes with "~" are estimates, and you need twice that much free disk.',
+                body: 'In **Preferences → Android**, click **Install**. Read and accept the licenses when they appear (**Decline** downloads nothing in the second phase). The sizes with "~" are estimates, and you need twice that much free disk.',
               },
               {
                 title: "Create the light emulator",
-                body: "With everything ready, click **Criar emulador leve** (Create light emulator) in the same place. The button **Remover** (Remove) deletes it (the command is `collie device lite remove`).",
+                body: "With everything ready, click **Create lightweight emulator** in the same place. The button **Remove** deletes it (the command is `collie device lite remove`).",
               },
               {
                 title: "Check it is there",
@@ -116,7 +116,7 @@ export const emulator: Post = {
             items: [
               {
                 title: "Can an agent create the emulator?",
-                body: "No. `collie device lite create` is only for the app or admin. You click **Criar emulador leve**; the agent then boots it.",
+                body: "No. `collie device lite create` is only for the app or admin. You click **Create lightweight emulator**; the agent then boots it.",
               },
               {
                 title: "Does it work for network capture?",

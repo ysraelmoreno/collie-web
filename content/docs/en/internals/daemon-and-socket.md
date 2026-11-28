@@ -111,9 +111,9 @@ Each terminal is a pseudo-terminal opened by the daemon and started in its own s
 
 The daemon never restarts by itself. When you replace the app, the old `collied` keeps running. The app compares the build of the daemon it is talking to with the one in its bundle, and if they differ it shows:
 
-> O serviço do Collie está desatualizado (versão anterior ainda rodando). Reiniciar agora? Os terminais abertos serão encerrados.
+> Collie's service is out of date (a previous version is still running). Restart now? Open terminals will be closed.
 
-with **Reiniciar serviço** and **Depois**. The manual way is the same command the button runs:
+with **Restart service** and **Later**. The manual way is the same command the button runs:
 
 ```sh
 launchctl kickstart -k gui/$(id -u)/dev.collie.daemon
@@ -131,9 +131,9 @@ items:
     result: "Terminals come back from `workspace.json` as records without a process (`stopped`). Running jobs are marked `gone` and loops are stopped; `collie work run` again continues from the next open task."
 ```
 
-A CLI newer than the daemon may send a command the daemon does not know. The CLI turns "Unknown command" into `<command>: reinicie o serviço para usar isto`: restart the service and try again.
+A CLI newer than the daemon may send a command the daemon does not know. The CLI turns "Unknown command" into `<command>: restart the service to use this`: restart the service and try again.
 
-When the socket is missing or refuses connections, every command fails with `daemonUnavailable` "daemon não está rodando (collied)". Look in `~/Library/Logs/Collie/collied.log`.
+When the socket is missing or refuses connections, every command fails with `daemonUnavailable` "daemon is not running (collied)". Look in `~/Library/Logs/Collie/collied.log`.
 
 ## The MCP server
 

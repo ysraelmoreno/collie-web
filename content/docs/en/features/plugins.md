@@ -15,7 +15,7 @@ on every agent edit. The overview is at [/features/plugins](/features/plugins).
 
 Installing is **yours alone**: agents cannot install, enable, disable or remove plug-ins.
 
-- In the app, Preferences → "Plug-ins" → **"Instalar de uma pasta…"**, which shows the commands and what the plug-in may do before you
+- In the app, Preferences → "Plug-ins" → **"Install from a folder…"**, which shows the commands and what the plug-in may do before you
   confirm.
 - Or `collie plugin install --path <folder>`, run outside a Collie terminal. Replacing an installed id needs
   `--replace`.
@@ -27,7 +27,7 @@ items:
   - title: Pin
     result: "Its SHA-256 is recorded in `installed.json`."
   - title: Check at every start
-    result: "The daemon hashes the folder again; a changed folder does not load and shows \"conteúdo alterado desde a instalação; instale de novo\"."
+    result: "The daemon hashes the folder again; a changed folder does not load and shows \"contents changed since installation; install again\"."
 ```
 
 The folder cannot have symbolic or hard links or special files, more than 5,000 entries or more than 64 MiB in total.
@@ -63,7 +63,7 @@ LICENSE
   Collie command (`panel`, `artifact`…). It names the commands: `collie notas add "buy coffee"`, or MCP `notas_add`.
 - Up to 64 commands, each with `runs: "ui"`, a `timeout` of 1–300 s (default 30) and typed `params` (`string`, `int`,
   `flag`, `rest`). `outputFile: true` makes the result a file handed to the caller, with `--out`.
-- `apiVersion` above 1 gets "precisa de um Collie mais novo". Unknown keys are ignored.
+- `apiVersion` above 1 gets "needs a newer Collie". Unknown keys are ignored.
 
 A full working example ships in the repository as `Examples/plugins/notas`.
 
@@ -146,13 +146,13 @@ tolerated until fixed.
 ```callout
 kind: status
 title: Phase 1, unused until a catalog is published
-body: "The signed catalog shipped in 0.3.0, but no catalog is published yet. The commands and the app's \"Descobrir\" tab are there for when one is."
+body: "The signed catalog shipped in 0.3.0, but no catalog is published yet. The commands and the app's \"Discover\" tab are there for when one is."
 ```
 
 `collie plugin catalog [--refresh]` lists the catalog and `collie plugin install-catalog <id> --version <v>` installs or
 updates (both the user's). The daemon accepts a catalog only with a valid Ed25519 signature and a sequence number not
 lower than the last one; it is stale after 30 days. A package is checked by SHA-256 and by its tree hash, and a recalled
-version is turned off, even when it came from a folder. A plug-in by another author shows "<author> · revisado pelo
+version is turned off, even when it came from a folder. A plug-in by another author shows "<author> · reviewed by
 Collie" on its card.
 
 Before submitting, `collie plugin validate <folder>` refuses what an install would refuse plus the catalog's rules (an

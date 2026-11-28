@@ -3,7 +3,7 @@ title: "Network"
 description: "Capture an Android emulator's HTTP(S) traffic and answer requests with map rules you approve."
 ---
 
-The **"Rede"** (Network) panel captures the HTTP(S) requests an Android emulator makes: method, host, path, status, size
+The **"Network"** panel captures the HTTP(S) requests an Android emulator makes: method, host, path, status, size
 and time, with headers and bodies for each one. It can also answer a request in the server's place: a map rule returns a
 response you wrote, or cuts the connection, and the server is never called.
 
@@ -22,8 +22,8 @@ want to test the app against a response the backend cannot give you yet. For the
 
 ## Open the panel and attach
 
-In the app, **"Abrir painel…" → "Rede"**; a Shepherd can run `collie panel open network`. In the panel, pick the
-emulator and click **"Interceptar"**; **"Parar"** stops it. From a terminal:
+In the app, **"Open panel…" → "Network"**; a Shepherd can run `collie panel open network`. In the panel, pick the
+emulator and click **"Intercept"**; **"Stop"** stops it. From a terminal:
 
 ```sh
 collie network attach            # the only emulator online, or --serial emulator-5554
@@ -78,8 +78,8 @@ collie network rule-list
 collie network rule-disable <rule-id>
 ```
 
-The **first enabled rule that matches wins**. In the panel, **"Mapear"** on a flow's detail opens the same form
-("Mapear esta resposta"), with "Responder com…" or "Cortar a conexão".
+The **first enabled rule that matches wins**. In the panel, **"Map"** on a flow's detail opens the same form
+("Map this response"), with "Respond with…" or "Drop the connection".
 
 ```steps
 items:
@@ -87,7 +87,7 @@ items:
     command: collie network rule-add --path "/v2/checkout" --from <flow-id> --status 200
     result: The rule is born off, and a card shows in the app.
   - title: You answer the card
-    result: "**Permitir** turns it on; **Negar**, or no answer in 120 s, leaves it off."
+    result: "**Allow** turns it on; **Deny**, or no answer in 120 s, leaves it off."
   - title: The app gets the mapped response
     result: The server is never called for that request.
 ```

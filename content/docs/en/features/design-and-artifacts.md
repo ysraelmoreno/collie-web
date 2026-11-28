@@ -3,8 +3,8 @@ title: "Design and artifacts"
 description: "Where agents design first, the Design panel and design systems, and the versioned HTML pages Collie keeps as artifacts."
 ---
 
-Collie gives agents two places to design a screen before it becomes code, and one place to keep the result. A **Prévia**
-(Preview) page is plain HTML/CSS/JS in your project, reloaded live. A **Design** panel is a FigCraft file, edited by you
+Collie gives agents two places to design a screen before it becomes code, and one place to keep the result. A **Preview**
+page is plain HTML/CSS/JS in your project, reloaded live. A **Design** panel is a FigCraft file, edited by you
 and by agents in the same session. Either way, the page you keep is an **artifact**: a versioned HTML page with a
 thumbnail, a folder and comments.
 
@@ -13,20 +13,20 @@ This page explains how these pieces fit. For the overviews, see [/features/desig
 
 ## Where to design first
 
-The workspace preference **"Onde desenhar"** (Preferences) tells the Shepherd where UI work is designed before code:
+The workspace preference **"Where to design"** (Preferences) tells the Shepherd where UI work is designed before code:
 
 | Value | What the Shepherd does |
 |---|---|
-| `artifact` (default) | Writes a page in a Prévia with `collie artifact new prototype <name>` |
+| `artifact` (default) | Writes a page in a Preview with `collie artifact new prototype <name>` |
 | `figcraft` | Designs in a Design panel (FigCraft) |
 | `ask` | Asks you once |
 
 The app or a Shepherd on the pasture sets it with `collie design prefer artifact|figcraft|ask`; any terminal reads it
 with `collie design prefer`. If a Design panel is already leashed to the Shepherd, that one is used first. The built-in
-"Feature com design" herd (Shepherd, designer, interface and tester) follows the preference too
+"Feature with design" herd (Shepherd, designer, interface and tester) follows the preference too
 ([Herds](/docs/features/herds)).
 
-## Prévia pages
+## Preview pages
 
 ```sh
 collie artifact new prototype checkout --title "Checkout"
@@ -35,14 +35,14 @@ collie preview screenshot --full-page --out shots/checkout.png
 ```
 
 `collie artifact new deck|dashboard|doc|prototype [name]` writes a starter page in `docs/pages/<name>/index.html` (name in
-`a-z0-9-`, up to 48; it never overwrites) and opens a Prévia on it. Tokens come from the active design system, Light and
+`a-z0-9-`, up to 48; it never overwrites) and opens a Preview on it. Tokens come from the active design system, Light and
 Dark under `[data-theme]`; with none, the page uses default tokens and `warnings` says so.
 
 - `deck`: 16:9 slides (←/→/space). `dashboard`: indicators, an SVG chart of a `data` array, a table. `doc`: a document
   with a fixed table of contents. `prototype`: a phone app shell with a list, tabs and a sheet.
-- Any terminal can open up to 8 Prévias, always on a file inside its project. A change to the page, or to another file
-  in its folder, reloads it in under a second and keeps the scroll. The header has "Recarregar" and
-  `Página | Claro | Escuro`.
+- Any terminal can open up to 8 Previews, always on a file inside its project. A change to the page, or to another file
+  in its folder, reloads it in under a second and keeps the scroll. The header has "Reload" and
+  `Page | Light | Dark`.
 - The page reads only files of its own project folder, no symbolic links out, no dot paths (`.env`, `.git/`,
   `.collie/`), up to 8 MB each. **The network is blocked** (http/https/ws, WebRTC). `collie preview get` returns the
   page's last 20 errors.
@@ -66,12 +66,12 @@ is no Babel in the page, so use `htm` instead of JSX:
 
 Fonts come from `collie-lib://fonts/css?family=…`. Space Grotesk and DM Mono ship with Collie; `collie font add
 "<Family>" [--weights 400,700]` downloads a Google Fonts family once, through the daemon, never the page. Only the font
-name and the download go to Google. The preference "Baixar fontes do Google Fonts" turns that off.
+name and the download go to Google. The preference "Download fonts from Google Fonts" turns that off.
 
 ## Comments
 
-In a Prévia, you pin a comment on a point or element of the page: **"Comentários (n)"** → **"Fixar comentário"**, click,
-write, **"Enviar"**. It goes to the terminal that owns the page (the one that opened the Prévia). Your undelivered
+In a Preview, you pin a comment on a point or element of the page: **"Comments (n)"** → **"Pin a comment"**, click,
+write, **"Send"**. It goes to the terminal that owns the page (the one that opened the Preview). Your undelivered
 messages enter that terminal's next prompt once, fenced and marked as data, not orders. The agent answers with
 `collie comment reply <id> "<text>"` and reads with `collie comment list [--open]`. Only you create and resolve comments;
 an agent never does. Comments live in Collie's data, never in the project, so nothing goes to git and a sandboxed agent
@@ -80,8 +80,8 @@ cannot forge one. Codex has no prompt hook: it reads with `comment list`.
 ## The Design panel
 
 The Design panel is FigCraft embedded: the daemon runs a local server (only `127.0.0.1`) and the panel shows its web UI,
-while agents edit the same file from the CLI. In the app, **"Abrir painel…" → "Design"**, then pick a file or type a
-name under "Novo arquivo…". If the engine is not installed, the panel offers the download.
+while agents edit the same file from the CLI. In the app, **"Open panel…" → "Design"**, then pick a file or type a
+name under "New file…". If the engine is not installed, the panel offers the download.
 
 ```sh
 collie design files
@@ -100,7 +100,7 @@ react instead).
 ## Design systems
 
 A design system is a design file with variables (tokens, with modes), styles and components, published in versions. One
-can be the workspace's **active** system, and each paddock can have its own. In the app, **"Abrir painel…" → "Design
+can be the workspace's **active** system, and each paddock can have its own. In the app, **"Open panel…" → "Design
 Systems"**; every change asks for a **reason**, kept in the history and as a decision in [Memory](/docs/features/memory).
 
 ```sh
@@ -130,7 +130,7 @@ An artifact is an HTML page kept in versions under `<root>/artifacts/<id>/`. Two
 
 On `add`, known CDN scripts (React, ReactDOM, Chart.js, Lucide, htm on unpkg, jsDelivr or cdnjs) and Google Fonts links
 are rewritten to `collie-lib://` in the copy; the original stays intact. What is still remote is listed in
-`needsNetwork` and the panel marks it "precisa de rede".
+`needsNetwork` and the panel marks it "needs network".
 
 ### Import as a design screen
 
@@ -161,12 +161,12 @@ body: "Every artifact shares the `collie-artifact://app` origin in the Browser, 
 `collie artifact import-claude <links…>` (up to 50) does not download anything itself: it returns a recipe for a Claude
 Code terminal that is already logged in to read each link with its own Artifact tool and hand the files back with
 `artifact add --source <link>`. Collie never keeps claude.ai credentials. The same link again is the next version. In the
-Artifacts panel, **"Importar do Claude…"** sends the request to a Claude terminal and shows each link waiting, imported
+Artifacts panel, **"Import from Claude…"** sends the request to a Claude terminal and shows each link waiting, imported
 or failed.
 
 ## How it connects
 
 - Pages open in the [Browser](/docs/features/browser) at `collie-artifact://app/<id>/v<N>/index.html`.
-- The "Feature com design" herd wires designer, interface and tester around a page ([Herds](/docs/features/herds)).
+- The "Feature with design" herd wires designer, interface and tester around a page ([Herds](/docs/features/herds)).
 - Each design system change is a decision in [Memory](/docs/features/memory).
 - Preview pages are confined to the project like the terminal's [sandbox](/docs/features/sandbox).

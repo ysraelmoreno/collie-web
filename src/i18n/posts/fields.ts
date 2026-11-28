@@ -51,7 +51,7 @@ export const fields: Post = {
               "**Conflict or broken gate.** The land is undone and the field's code is kept as `<root>/fields/<name>-<n>.patch` (mode 0600), with the state `conflict`.",
               '**Automatic return.** `collie ask <name> "…" --check "<cmd>"` to a field\'s agent: when the check passes, its field\'s land is queued after the ask.',
               "**Dismiss.** Dismissing the agent saves what was not committed (tracked and untracked, not ignored) as `<name>-wip.patch`, removes the worktree and **keeps the branch**. `collie field drop <name>` then deletes the branch, keeping a patch first. Nothing in a field is lost by mistake.",
-              '**Orientation.** The agent is told: `Field "<name>" (branch collie/field/<name>): commite aqui; o Pastor integra.` (commit here; the Shepherd integrates; the app\'s messages are in Portuguese).',
+              '**Orientation.** The agent is told: `Field "<name>" (branch collie/field/<name>): commit here; the Shepherd integrates.`',
             ],
           },
         ],
