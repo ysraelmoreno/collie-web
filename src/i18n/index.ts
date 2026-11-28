@@ -83,7 +83,11 @@ export function localeMetadata(
   return pageMetadata(locale, paths, { title, description });
 }
 
-/** Canonical, hreflang and Open Graph for one page in one locale. */
+/** The page's generated OG card (src/app/og): `/` → `/og/en.png`, `/pt/docs/x` → `/og/pt/docs/x.png`. */
+export const ogImagePath = (page: string) =>
+  `/og${page === "/" ? "/en" : page}.png`;
+
+/** Canonical, hreflang, Open Graph and Twitter card for one page in one locale. */
 export function pageMetadata(
   locale: Locale,
   paths: Record<Locale, string>,
@@ -91,6 +95,7 @@ export function pageMetadata(
 ): Metadata {
   const { ogLocale } = getDictionary(locale).meta;
   const url = absoluteUrl(paths[locale]);
+  const image = absoluteUrl(ogImagePath(paths[locale]));
   return {
     metadataBase: new URL(absoluteUrl("/")),
     title,
@@ -109,6 +114,13 @@ export function pageMetadata(
       alternateLocale: locales
         .filter((l) => l !== locale)
         .map((l) => getDictionary(l).meta.ogLocale),
+      images: [{ url: image, width: 1200, height: 630, alt: title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image],
     },
   };
 }

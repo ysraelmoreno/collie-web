@@ -7,6 +7,8 @@ const dev = process.env.NODE_ENV === "development";
 const nextConfig: NextConfig = {
   output: dev ? undefined : "export",
   pageExtensions: dev ? ["dev.tsx", "tsx", "ts"] : ["tsx", "ts"],
+  // One 404 for both root layouts ((en) and (pt)): src/app/global-not-found.tsx.
+  experimental: { globalNotFound: true },
   turbopack: {
     root: __dirname,
     rules: {

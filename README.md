@@ -15,7 +15,7 @@ Landing page for [Collie](https://github.com/ysraelmoreno/collie). Next.js (App 
 
 ## Config
 
-- `NEXT_PUBLIC_SITE_URL` (see `.env.example`, default `https://collie.dev`): base for canonical, `hreflang`, Open Graph, `sitemap.xml`, `robots.txt`.
+- `NEXT_PUBLIC_SITE_URL` (see `.env.example`): base for canonical, `hreflang`, Open Graph, `sitemap.xml`, `robots.txt`. Unset, it falls back to the Vercel production domain (`VERCEL_PROJECT_PRODUCTION_URL`), then `http://localhost:3000`.
 
 ## Layout
 
