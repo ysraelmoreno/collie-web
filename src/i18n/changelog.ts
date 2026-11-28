@@ -53,6 +53,8 @@ export type ChangelogCopy = {
   filterLabel: string;
   all: string;
   latest: string;
+  /** Tag on a major release (X.0.0, X ≥ 1). */
+  major: string;
   kinds: Record<Kind, string>;
   clipAlt: (title: string) => string;
   areas: Record<AreaId, Area>;
@@ -91,6 +93,7 @@ const en: ChangelogCopy = {
   filterLabel: "Filter by area",
   all: "All",
   latest: "Latest",
+  major: "Major",
   kinds: { new: "New", imp: "Improved", fix: "Fixed" },
   clipAlt: (title) => `Clip: ${title}`,
   areas: {
@@ -969,6 +972,7 @@ const pt: ChangelogCopy = {
   filterLabel: "Filtrar por área",
   all: "Tudo",
   latest: "Mais recente",
+  major: "Major",
   kinds: { new: "Novo", imp: "Melhorado", fix: "Corrigido" },
   clipAlt: (title) => `Clipe: ${title}`,
   areas: {

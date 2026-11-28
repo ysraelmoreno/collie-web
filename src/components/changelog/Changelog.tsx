@@ -15,6 +15,7 @@ import {
 } from "@/i18n/changelog";
 import type { Locale } from "@/i18n";
 import { hasClip } from "@/lib/clips";
+import { isMajor } from "@/lib/version";
 
 const KINDS: Kind[] = ["new", "imp", "fix"];
 
@@ -98,67 +99,105 @@ export function Changelog({ locale }: { locale: Locale }) {
           />
 
           <div id="changelog">
-            {t.releases.map((r) => (
-              <article
-                key={r.v}
-                id={`v${r.v}`}
-                aria-labelledby={`v${r.v}-title`}
-                className="grid gap-4 border-t border-border py-10 lg:grid-cols-[220px_1fr] lg:gap-12"
-              >
-                <div className="lg:sticky lg:top-6 lg:self-start">
-                  <p className="text-[32px] leading-none font-extrabold tracking-[-0.02em]">
-                    <a href={`#v${r.v}`} className="rounded-sm">
-                      {r.v}
-                    </a>
-                  </p>
-                  <p className="mt-1.5 font-mono text-[13px] leading-5 text-text-secondary">
-                    <time dateTime={r.date}>{dateLabel(r.date, locale)}</time>
-                  </p>
-                  {r.v === latest && (
-                    <p className="mt-2.5">
-                      <Tag className={kindStyle.new}>{t.latest}</Tag>
+            {t.releases.map((r) => {
+              const major = isMajor(r.v);
+              // Major (option B): a wide card, the first highlight's clip on top as its poster.
+              const cover = major
+                ? r.highlights.find((h) => hasClip(AREA_CLIP[h.area]))
+                : undefined;
+              const body = (
+                <div
+                  className={`grid gap-4 lg:grid-cols-[220px_1fr] lg:gap-12 ${major ? "p-5 lg:p-10" : ""}`}
+                >
+                  <div className="lg:sticky lg:top-6 lg:self-start">
+                    <p
+                      className={`${major ? "text-[40px] lg:text-[56px]" : "text-[32px]"} leading-none font-extrabold tracking-[-0.02em]`}
+                    >
+                      <a href={`#v${r.v}`} className="rounded-sm">
+                        {r.v}
+                      </a>
                     </p>
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <h2
-                    id={`v${r.v}-title`}
-                    className="text-2xl leading-8 font-extrabold tracking-[-0.01em]"
-                  >
-                    {r.headline}
-                  </h2>
-                  {r.highlights.map((h) => {
-                    const clip = AREA_CLIP[h.area];
-                    return (
-                      <div
-                        key={h.title}
-                        data-area={h.area}
-                        className={`mt-5 grid gap-4 rounded-lg border border-border bg-surface p-4 lg:gap-6 lg:p-5 ${hasClip(clip) ? "lg:grid-cols-[1fr_1.25fr] lg:items-center" : ""}`}
-                      >
-                        <div className="min-w-0">
-                          <Tag>{t.areas[h.area].name}</Tag>
-                          <h3 className="mt-2.5 text-xl leading-7 font-extrabold">
-                            {h.title}
-                          </h3>
-                          <p className="mt-1.5 text-[15px] leading-6 text-text-secondary">
-                            {h.body}
-                          </p>
-                          {h.cmd && (
-                            <div className="mt-3 rounded-sm border border-border bg-bg px-3 py-2.5">
-                              <Command {...h.cmd} />
-                            </div>
+                    <p className="mt-1.5 font-mono text-[13px] leading-5 text-text-secondary">
+                      <time dateTime={r.date}>{dateLabel(r.date, locale)}</time>
+                    </p>
+                    {(major || r.v === latest) && (
+                      <p className="mt-2.5 flex gap-2">
+                        {major && (
+                          <Tag className="border-accent bg-accent text-on-accent">
+                            {t.major}
+                          </Tag>
+                        )}
+                        {r.v === latest && (
+                          <Tag className={kindStyle.new}>{t.latest}</Tag>
+                        )}
+                      </p>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <h2
+                      id={`v${r.v}-title`}
+                      className="text-2xl leading-8 font-extrabold tracking-[-0.01em]"
+                    >
+                      {r.headline}
+                    </h2>
+                    {r.highlights.map((h) => {
+                      const clip = h === cover ? undefined : AREA_CLIP[h.area];
+                      return (
+                        <div
+                          key={h.title}
+                          data-area={h.area}
+                          className={`mt-5 grid gap-4 rounded-lg border border-border ${major ? "bg-bg" : "bg-surface"} p-4 lg:gap-6 lg:p-5 ${hasClip(clip) ? "lg:grid-cols-[1fr_1.25fr] lg:items-center" : ""}`}
+                        >
+                          <div className="min-w-0">
+                            <Tag>{t.areas[h.area].name}</Tag>
+                            <h3 className="mt-2.5 text-xl leading-7 font-extrabold">
+                              {h.title}
+                            </h3>
+                            <p className="mt-1.5 text-[15px] leading-6 text-text-secondary">
+                              <Rich text={h.body} />
+                            </p>
+                            {h.cmd && (
+                              <div className="mt-3 rounded-sm border border-border bg-bg px-3 py-2.5">
+                                <Command {...h.cmd} />
+                              </div>
+                            )}
+                          </div>
+                          {hasClip(clip) && (
+                            <FeatureVideo
+                              id={clip!}
+                              label={t.clipAlt(h.title)}
+                            />
                           )}
                         </div>
-                        {hasClip(clip) && (
-                          <FeatureVideo id={clip!} label={t.clipAlt(h.title)} />
-                        )}
-                      </div>
-                    );
-                  })}
-                  {KINDS.map((k) => group(r.items, k))}
+                      );
+                    })}
+                    {KINDS.map((k) => group(r.items, k))}
+                  </div>
                 </div>
-              </article>
-            ))}
+              );
+              return (
+                <article
+                  key={r.v}
+                  id={`v${r.v}`}
+                  aria-labelledby={`v${r.v}-title`}
+                  className={
+                    major
+                      ? "my-10 overflow-hidden rounded-[20px] border border-accent bg-surface"
+                      : "border-t border-border py-10"
+                  }
+                >
+                  {cover && (
+                    <div className="border-b border-border bg-bg p-4 lg:px-[22%] lg:py-6">
+                      <FeatureVideo
+                        id={AREA_CLIP[cover.area]!}
+                        label={t.clipAlt(cover.title)}
+                      />
+                    </div>
+                  )}
+                  {body}
+                </article>
+              );
+            })}
           </div>
         </Container>
       </main>
