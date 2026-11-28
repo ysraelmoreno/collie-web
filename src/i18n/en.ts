@@ -43,7 +43,7 @@ export const en = {
     github: "GitHub",
   },
   hero: {
-    eyebrow: "OPEN SOURCE · macOS 15",
+    eyebrow: "OPEN SOURCE · NO TELEMETRY · macOS\u00a015",
     title: ["One canvas.", "All your agents.", "One shared context."],
     body: "Collie puts your Claude Code and Codex terminals on one infinite canvas, next to your design system, live simulators and a project memory every agent can read.",
     primary: "Get started on GitHub",
@@ -199,7 +199,12 @@ export const en = {
   },
   cta: {
     title: "Give your agents one canvas.",
+    tagline: "The easiest way to build your own AI harness.",
     body: "Open source under the MIT license. Clone it, build it, and put your agents on the same page.",
+    privacy: {
+      lead: "No telemetry.",
+      rest: "Collie collects nothing about you, and we're proud of it.",
+    },
   },
   blog: {
     meta: {
@@ -236,7 +241,7 @@ export const en = {
   },
   footer: {
     changelog: "Changelog",
-    meta: "MIT License · macOS 15",
+    meta: "MIT License · macOS\u00a015",
     builtWith: "This site was built with Collie",
     github: "GitHub ↗",
   },

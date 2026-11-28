@@ -23,6 +23,7 @@ export const docsNav: DocNavGroup[] = [
       "concepts/shepherd-and-terminals",
       "concepts/paddocks-and-worktrees",
       "concepts/how-it-connects",
+      "concepts/privacy",
     ],
   },
   {

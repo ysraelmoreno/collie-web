@@ -32,7 +32,7 @@ export const pt: Dictionary = {
     github: "GitHub",
   },
   hero: {
-    eyebrow: "OPEN SOURCE · macOS 15",
+    eyebrow: "CÓDIGO ABERTO · SEM TELEMETRIA · macOS\u00a015",
     title: ["Um canvas.", "Todos os seus agentes.", "Um só contexto."],
     body: "O Collie coloca seus terminais do Claude Code e do Codex num canvas infinito, ao lado do seu design system, de simuladores rodando e de uma memória de projeto que todo agente lê.",
     primary: "Começar no GitHub",
@@ -180,7 +180,12 @@ export const pt: Dictionary = {
   },
   cta: {
     title: "Dê um só canvas aos seus agentes.",
+    tagline: "O jeito mais fácil de montar o seu próprio harness de IA.",
     body: "Código aberto sob licença MIT. Clone, compile e coloque seus agentes na mesma página.",
+    privacy: {
+      lead: "Sem telemetria.",
+      rest: "O Collie não coleta nada sobre você, e a gente se orgulha disso.",
+    },
   },
   blog: {
     meta: {
@@ -217,7 +222,7 @@ export const pt: Dictionary = {
   },
   footer: {
     changelog: "Changelog",
-    meta: "Licença MIT · macOS 15",
+    meta: "Licença MIT · macOS\u00a015",
     builtWith: "Este site foi construído com Collie",
     github: "GitHub ↗",
   },
