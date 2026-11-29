@@ -1,11 +1,11 @@
 ---
 title: "CLI"
-description: "Todos os comandos do collie da próxima versão stable, por grupo, com quem pode rodar cada um."
+description: "Todos os comandos do collie da v1.0.0, por grupo, com quem pode rodar cada um."
 ---
 
 O `collie` é a linha de comando que os agentes e você usam para falar com o [daemon](/pt/docs/internals/daemon-and-socket). Dentro de um terminal do Collie ele vem primeiro no `PATH` e já leva o token do terminal. A maioria dos comandos também é ferramenta MCP nos terminais Claude, com `_` no lugar dos espaços (`collie work status` é `work_status`).
 
-Esta página lista os comandos da próxima versão stable. A ajuda da própria CLI é a fonte de cada flag: `collie --help`, `collie <grupo> --help`, `collie <comando> --help`.
+Esta página lista os comandos da v1.0.0. A ajuda da própria CLI é a fonte de cada flag: `collie --help`, `collie <grupo> --help`, `collie <comando> --help`.
 
 ## Convenções
 

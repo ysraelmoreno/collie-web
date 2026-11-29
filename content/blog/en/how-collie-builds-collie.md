@@ -1,6 +1,6 @@
 ---
 title: "Green checks are not enough: how Collie builds Collie"
-date: 2026-11-28
+date: 2026-11-29
 summary: "Agents write most of Collie now. What makes that safe is not the agent: it is a spec, a check that starts red, review by personas, and an independent review repeated until a round finds nothing serious. A real case, with the bugs the green checks missed."
 draft: false
 ---
@@ -17,9 +17,9 @@ body: Everything here comes from our own repository and git history. Nothing was
 
 ## The fix that looked right
 
-The work was a new feature: the owner publishes an agent's work as a pull request with one click. The agent works in an isolated worktree, inside a sandbox. The click runs the `git push` as the owner, with the owner's keys.
+The work was a new feature: the owner publishes an agent's work as a pull request with one command. The agent works in an isolated worktree, inside a sandbox. The owner's command runs the `git push` as the owner, with the owner's keys.
 
-An independent reviewer read the first version and reported a **major**: the push ran the repository's git hooks. In a repository with `core.hooksPath=.husky`, the agent could edit `.husky/pre-push`, and the owner's click would run that file outside the sandbox, with access to keys and credentials.
+An independent reviewer read the first version and reported a **major**: the push ran the repository's git hooks. In a repository with `core.hooksPath=.husky`, the agent could edit `.husky/pre-push`, and the owner's push would run that file outside the sandbox, with access to keys and credentials.
 
 The fix looked reasonable: only run hooks from the repository's own `hooks` folder, inside `.git`, which the agent cannot write. The checks passed.
 
@@ -97,7 +97,7 @@ items:
 
 Round 1 found the hook above, plus two more:
 
-- **A regular expression that could freeze the service.** The pattern that hides credentials in the push output took quadratic time: about 110 seconds for 64,000 characters. One long line from a hostile server would freeze Collie's whole service (terminals, the app, the agents' tools) for minutes, on every click. The fix cuts the text before any matching and uses a linear scanner. A test now fails if a 128,000-character line takes more than a second.
+- **A regular expression that could freeze the service.** The pattern that hides credentials in the push output took quadratic time: about 110 seconds for 64,000 characters. One long line from a hostile server would freeze Collie's whole service (terminals, the app, the agents' tools) for minutes, on every push. The fix cuts the text before any matching and uses a linear scanner. A test now fails if a 128,000-character line takes more than a second.
 - **A leftover marker.** Publishing the PR of a work whose landing had been interrupted left a marker on disk. A restart could then reset the owner's base branch.
 
 Each fix went back to the loop as its own spec, with its own check that starts red. All but one passed on the first attempt.
@@ -130,7 +130,7 @@ body: Review in rounds costs tokens and time. And a check only guarantees what t
 ```callout
 kind: status
 title: Where each part stands
-body: "Everything in this story ships in the stable release: the loop, the persona review, the paddocks and the one-click pull request."
+body: "Everything in this story ships in [Collie 1.0](/changelog#v1.0.0): the loop, the persona review and the paddocks, and the owner's pull request as a preview (`collie admin bay pr`)."
 ```
 
 Related: [A software factory you can trust](/blog/software-factory), [Loop](/features/loop), [Memory](/features/memory).

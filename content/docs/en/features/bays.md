@@ -1,6 +1,6 @@
 ---
 title: "Bays"
-description: "A long-lived worktree inside a paddock, with its own tab, loop and validated landing; a PR only on your click."
+description: "A long-lived worktree inside a paddock, with its own tab, loop and validated landing; a PR only when you push it (preview)."
 ---
 
 A bay is a second worktree inside a [paddock](/docs/concepts/paddocks-and-worktrees), for work that lasts: a feature, a
@@ -191,7 +191,7 @@ branch and worktree stay; dropping them is yours.
 If the daemon dies mid-landing, a marker lets the next start undo it; the paddock's tree is left as it is when it
 cannot.
 
-## Open a PR on your click
+## Open a PR (preview)
 
 ```steps
 items:

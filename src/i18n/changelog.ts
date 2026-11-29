@@ -13,7 +13,10 @@ export type AreaId =
   | "agents"
   | "design"
   | "updates"
-  | "plugins";
+  | "plugins"
+  | "bays"
+  | "harness"
+  | "devices";
 
 export type Kind = "new" | "imp" | "fix";
 
@@ -131,6 +134,18 @@ const en: ChangelogCopy = {
       name: "Plug-ins",
       desc: "Plug-ins that hook into the agent's work.",
     },
+    bays: {
+      name: "Bays",
+      desc: "Long-lived worktrees inside a paddock, with their own loop and a landing you approve.",
+    },
+    harness: {
+      name: "Harness",
+      desc: "Checks and guardrails for agents working outside a loop.",
+    },
+    devices: {
+      name: "Devices",
+      desc: "Emulators, simulators and the flows agents run on them.",
+    },
   },
   tabs: {
     label: "Changelog sections",
@@ -166,6 +181,107 @@ const en: ChangelogCopy = {
     ],
   },
   releases: [
+    {
+      v: "1.0.0",
+      date: "2026-11-29",
+      headline: "Collie 1.0: the first stable release.",
+      highlights: [
+        {
+          area: "network",
+          title: "A network interceptor for every target",
+          body: "Capture and map HTTP(S) per target: an Android emulator, an iOS Simulator, a Collie terminal and the whole Mac (host mode). Host mode needs your click, uses its own certificate and rules, and never leaves the Mac on a dead proxy. An agent that copies a flow from another target gets only the shape of the response, never its values.",
+          cmd: {
+            prompt: "What can I capture right now?",
+            command: "collie network targets",
+          },
+        },
+        {
+          area: "bays",
+          title: "Bays, with a landing you approve",
+          body: "A bay is a long-lived worktree inside a paddock, with its own agents and loop. It lands into the paddock's base only through a pre-check and a card you answer. It lands on its own only for paths you listed and pinned; symlinks, submodules, the harness and denied paths always ask.",
+          cmd: {
+            prompt: "Open a bay for the monthly report",
+            command: "collie bay new report",
+          },
+        },
+        {
+          area: "harness",
+          title: "The harness",
+          body: "Checks and guardrails in `collie-work.json` for agents outside a loop: before a tool call, at the end of a turn, at commit and at push. Only the committed file counts, so an agent cannot loosen a rule by editing it, and `collie harness explain` says which rule a command would hit.",
+          cmd: {
+            prompt: "Would this command be allowed?",
+            command: 'collie harness explain "git push --force"',
+          },
+        },
+      ],
+      items: [
+        {
+          k: "new",
+          area: "bays",
+          t: "Pull request on your command (preview): `collie admin bay pr` pushes only the bay's branch (no force, no `--no-verify`, no repository hooks) and shows the link to open the PR on GitHub, GitLab or Azure DevOps. Nothing is pushed on its own.",
+        },
+        {
+          k: "new",
+          area: "bays",
+          t: "Each bay runs its own loop, in parallel, with its own worktree lock, harness base and device lease. `collie work status` names the bay.",
+        },
+        {
+          k: "new",
+          area: "harness",
+          t: "Git hooks per terminal enforce the harness at commit and push, protected paths need your pin, and `harness_check` and `harness_explain` are MCP tools. Each paddock and bay keeps its own harness base.",
+        },
+        {
+          k: "new",
+          area: "devices",
+          t: "Device flows: `collie device run --plan` runs a plan step by step, destructive taps need a confirmation, and one device belongs to one paddock at a time.",
+        },
+        {
+          k: "new",
+          area: "loop",
+          t: "`collie factory verify` runs the verification scenarios, and bait runs show which layer of the factory caught each planted defect.",
+        },
+        {
+          k: "new",
+          area: "memory",
+          t: "Each task's prompt asks the agent to search the memory and cite the id, and `collie memory stats` shows which memories were really used.",
+        },
+        {
+          k: "new",
+          area: "app",
+          t: "One window: a sidebar with your paddocks and the canvas, a floating bar, a first-use card and ⌘K for everything. The app, the CLI and the messages to agents follow the language you pick in Preferences.",
+        },
+        {
+          k: "imp",
+          area: "bays",
+          t: "Breaking: `collie andar` is now `collie bay`, and the branch is `collie/bay/<name>`. Data saved with the old names is still read.",
+        },
+        {
+          k: "imp",
+          area: "agents",
+          t: "The owner's push never runs the repository's hooks, which read files an agent can write. Collie tells you when a hook exists; run it yourself.",
+        },
+        {
+          k: "imp",
+          area: "updates",
+          t: "The CI is green again: about 1,700 tests in four shards, independent of the runner's hostname, git history and clock.",
+        },
+        {
+          k: "fix",
+          area: "network",
+          t: "Detaching one system-proxy target no longer undoes another, and the Mac is never left on a dead proxy.",
+        },
+        {
+          k: "fix",
+          area: "agents",
+          t: "A terminal whose start fails with a transient kernel error is retried instead of lost, and an agent's `git add` no longer fails on `index.lock` because of Collie's background `git status`.",
+        },
+        {
+          k: "fix",
+          area: "agents",
+          t: "Anything a git server prints is masked and bounded before it reaches a card, a log or a message, in linear time: one long line can no longer freeze Collie.",
+        },
+      ],
+    },
     {
       v: "0.3.1",
       date: "2026-11-26",
@@ -1010,6 +1126,18 @@ const pt: ChangelogCopy = {
       name: "Plug-ins",
       desc: "Plug-ins que entram no trabalho do agente.",
     },
+    bays: {
+      name: "Baias",
+      desc: "Worktrees longas dentro do cercado, com laço próprio e um pouso que você aprova.",
+    },
+    harness: {
+      name: "Harness",
+      desc: "Checks e guardrails para agentes que trabalham fora de um laço.",
+    },
+    devices: {
+      name: "Dispositivos",
+      desc: "Emuladores, simuladores e os fluxos que os agentes rodam neles.",
+    },
   },
   tabs: { label: "Seções do changelog", versions: "Versões", next: "Em breve" },
   next: {
@@ -1041,6 +1169,107 @@ const pt: ChangelogCopy = {
     ],
   },
   releases: [
+    {
+      v: "1.0.0",
+      date: "2026-11-29",
+      headline: "Collie 1.0: a primeira versão estável.",
+      highlights: [
+        {
+          area: "network",
+          title: "Um interceptor de rede para cada alvo",
+          body: "Capture e mapeie HTTP(S) por alvo: um emulador Android, um Simulador iOS, um terminal do Collie e o Mac inteiro (modo host). O modo host precisa do seu clique, usa certificado e regras próprios e nunca deixa o Mac num proxy morto. Um agente que copia um fluxo de outro alvo leva só a forma da resposta, nunca os valores.",
+          cmd: {
+            prompt: "O que dá para capturar agora?",
+            command: "collie network targets",
+          },
+        },
+        {
+          area: "bays",
+          title: "Baias, com um pouso que você aprova",
+          body: "Uma baia é uma worktree longa dentro do cercado, com agentes e laço próprios. Ela só pousa na base do cercado por um pre-check e um cartão que você responde. Só pousa sozinha nos caminhos que você listou e fixou; links simbólicos, submódulos, a harness e caminhos negados sempre perguntam.",
+          cmd: {
+            prompt: "Abra uma baia para o relatório do mês",
+            command: "collie bay new relatorio",
+          },
+        },
+        {
+          area: "harness",
+          title: "A harness",
+          body: "Checks e guardrails no `collie-work.json` para agentes fora de um laço: antes de uma ferramenta, no fim do turno, no commit e no push. Só vale o arquivo commitado, então o agente não afrouxa uma regra editando o arquivo, e `collie harness explain` diz qual regra um comando atingiria.",
+          cmd: {
+            prompt: "Este comando passaria?",
+            command: 'collie harness explain "git push --force"',
+          },
+        },
+      ],
+      items: [
+        {
+          k: "new",
+          area: "bays",
+          t: "Pull request quando você manda (prévia): `collie admin bay pr` faz push só do branch da baia (sem force, sem `--no-verify`, sem hooks do repositório) e mostra o link para abrir o PR no GitHub, GitLab ou Azure DevOps. Nada é enviado sozinho.",
+        },
+        {
+          k: "new",
+          area: "bays",
+          t: "Cada baia roda o próprio laço, em paralelo, com trava de worktree, base de harness e reserva de aparelho próprias. `collie work status` diz o nome da baia.",
+        },
+        {
+          k: "new",
+          area: "harness",
+          t: "Hooks de git por terminal aplicam a harness no commit e no push, caminhos protegidos pedem a sua fixação, e `harness_check` e `harness_explain` viram ferramentas MCP. Cada cercado e cada baia têm a própria base de harness.",
+        },
+        {
+          k: "new",
+          area: "devices",
+          t: "Fluxos de dispositivo: `collie device run --plan` roda um plano passo a passo, toques destrutivos pedem confirmação, e um aparelho pertence a um cercado por vez.",
+        },
+        {
+          k: "new",
+          area: "loop",
+          t: "`collie factory verify` roda os cenários de verificação, e as iscas mostram qual camada da fábrica pegou cada defeito plantado.",
+        },
+        {
+          k: "new",
+          area: "memory",
+          t: "O prompt de cada tarefa pede ao agente que busque na memória e cite o id, e `collie memory stats` mostra quais memórias foram usadas de fato.",
+        },
+        {
+          k: "new",
+          area: "app",
+          t: "Uma janela só: barra lateral com seus cercados e o canvas, barra flutuante, cartão de primeiro uso e ⌘K para tudo. O app, a CLI e as mensagens aos agentes seguem o idioma que você escolhe nas Preferências.",
+        },
+        {
+          k: "imp",
+          area: "bays",
+          t: "Mudança incompatível: `collie andar` virou `collie bay`, e o branch é `collie/bay/<nome>`. Dados salvos com os nomes antigos continuam sendo lidos.",
+        },
+        {
+          k: "imp",
+          area: "agents",
+          t: "O push do dono nunca roda os hooks do repositório, que leem arquivos que um agente escreve. O Collie avisa quando existe um hook; rode-o você mesmo.",
+        },
+        {
+          k: "imp",
+          area: "updates",
+          t: "O CI voltou a ficar verde: uns 1.700 testes em quatro partes, sem depender do hostname da máquina, do histórico do git nem do relógio.",
+        },
+        {
+          k: "fix",
+          area: "network",
+          t: "Desligar um alvo do proxy do sistema não desfaz mais outro, e o Mac nunca fica num proxy morto.",
+        },
+        {
+          k: "fix",
+          area: "agents",
+          t: "Um terminal que falha ao abrir com um erro passageiro do kernel é tentado de novo em vez de perdido, e o `git add` de um agente não falha mais com `index.lock` por causa do `git status` que o Collie roda em segundo plano.",
+        },
+        {
+          k: "fix",
+          area: "agents",
+          t: "Tudo o que um servidor git imprime é mascarado e limitado antes de chegar a um cartão, log ou mensagem, em tempo linear: uma linha longa não trava mais o Collie.",
+        },
+      ],
+    },
     {
       v: "0.3.1",
       date: "2026-11-26",

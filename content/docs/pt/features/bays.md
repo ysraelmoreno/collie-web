@@ -1,6 +1,6 @@
 ---
 title: "Baias"
-description: "Uma worktree longa dentro do cercado, com aba, laço e landing validado próprios; PR só com um clique seu."
+description: "Uma worktree longa dentro do cercado, com aba, laço e landing validado próprios; PR só quando você manda (prévia)."
 ---
 
 Uma baia é uma segunda worktree dentro de um [cercado](/pt/docs/concepts/paddocks-and-worktrees), para um trabalho que
@@ -190,7 +190,7 @@ da baia ficam; descartá-las é com você.
 Se o daemon morre no meio de um landing, um marcador deixa o próximo start desfazê-lo; quando não dá, a árvore do cercado
 fica como está.
 
-## Abrir um PR com o seu clique
+## Abrir um PR (prévia)
 
 ```steps
 items:

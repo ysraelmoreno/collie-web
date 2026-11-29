@@ -1,6 +1,6 @@
 ---
 title: "Check verde não basta: como o Collie constrói o Collie"
-date: 2026-11-28
+date: 2026-11-29
 summary: "Hoje os agentes escrevem quase todo o Collie. O que torna isso seguro não é o agente: é a spec, um check que começa vermelho, a revisão por personas e uma revisão independente repetida até uma rodada não achar nada grave. Um caso real, com os bugs que os checks verdes deixaram passar."
 draft: false
 ---
@@ -17,9 +17,9 @@ body: Tudo aqui vem do nosso repositório e do histórico do git. Nada foi medid
 
 ## A correção que parecia certa
 
-O trabalho era um recurso novo: o dono publica o trabalho de um agente como pull request com um clique. O agente trabalha numa worktree isolada, dentro de um sandbox. O clique roda o `git push` como o dono, com as chaves do dono.
+O trabalho era um recurso novo: o dono publica o trabalho de um agente como pull request com um comando. O agente trabalha numa worktree isolada, dentro de um sandbox. O comando do dono roda o `git push` como o dono, com as chaves do dono.
 
-Um revisor independente leu a primeira versão e reportou um **major**: o push rodava os hooks do git do repositório. Num repositório com `core.hooksPath=.husky`, o agente podia editar `.husky/pre-push`, e o clique do dono executaria esse arquivo fora do sandbox, com acesso a chaves e credenciais.
+Um revisor independente leu a primeira versão e reportou um **major**: o push rodava os hooks do git do repositório. Num repositório com `core.hooksPath=.husky`, o agente podia editar `.husky/pre-push`, e o push do dono executaria esse arquivo fora do sandbox, com acesso a chaves e credenciais.
 
 A correção parecia razoável: rodar só os hooks da pasta `hooks` do próprio repositório, dentro do `.git`, onde o agente não escreve. Os checks passaram.
 
@@ -97,7 +97,7 @@ items:
 
 A rodada 1 achou o hook acima, e mais dois:
 
-- **Uma expressão regular que podia travar o serviço.** O padrão que esconde credenciais na saída do push tinha custo quadrático: uns 110 segundos para 64 mil caracteres. Uma linha longa de um servidor hostil travaria o serviço inteiro do Collie (terminais, o app, as ferramentas dos agentes) por minutos, a cada clique. A correção corta o texto antes de qualquer busca e usa um varredor linear. Agora um teste falha se uma linha de 128 mil caracteres levar mais de um segundo.
+- **Uma expressão regular que podia travar o serviço.** O padrão que esconde credenciais na saída do push tinha custo quadrático: uns 110 segundos para 64 mil caracteres. Uma linha longa de um servidor hostil travaria o serviço inteiro do Collie (terminais, o app, as ferramentas dos agentes) por minutos, a cada push. A correção corta o texto antes de qualquer busca e usa um varredor linear. Agora um teste falha se uma linha de 128 mil caracteres levar mais de um segundo.
 - **Um marcador esquecido.** Publicar o PR de um trabalho cujo land tinha sido interrompido deixava um marcador no disco. Um reinício podia então resetar o branch base do dono.
 
 Cada correção voltou ao laço como spec própria, com o próprio check que começa vermelho. Todas menos uma passaram na primeira tentativa.
@@ -130,7 +130,7 @@ body: Revisão em rodadas custa tokens e tempo. E um check só garante o que a s
 ```callout
 kind: status
 title: Onde cada peça está
-body: "Tudo desta história sai na versão stable: o laço, a revisão por personas, os cercados e o pull request com um clique."
+body: "Tudo desta história sai no [Collie 1.0](/pt/changelog#v1.0.0): o laço, a revisão por personas e os cercados, e o pull request do dono como prévia (`collie admin bay pr`)."
 ```
 
 Veja também: [Uma fábrica de software em que dá para confiar](/pt/blog/software-factory), [Laço](/pt/features/loop), [Memória](/pt/features/memory).
