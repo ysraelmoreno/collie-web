@@ -1,11 +1,11 @@
 ---
 title: "CLI"
-description: "Todos os comandos do collie na v0.3.1, por grupo, com quem pode rodar cada um."
+description: "Todos os comandos do collie da próxima versão stable, por grupo, com quem pode rodar cada um."
 ---
 
 O `collie` é a linha de comando que os agentes e você usam para falar com o [daemon](/pt/docs/internals/daemon-and-socket). Dentro de um terminal do Collie ele vem primeiro no `PATH` e já leva o token do terminal. A maioria dos comandos também é ferramenta MCP nos terminais Claude, com `_` no lugar dos espaços (`collie work status` é `work_status`).
 
-Esta página lista os comandos da v0.3.1. A ajuda da própria CLI é a fonte de cada flag: `collie --help`, `collie <grupo> --help`, `collie <comando> --help`.
+Esta página lista os comandos da próxima versão stable. A ajuda da própria CLI é a fonte de cada flag: `collie --help`, `collie <grupo> --help`, `collie <comando> --help`.
 
 ## Convenções
 
@@ -22,7 +22,7 @@ collie mcp
 | Código de saída | Significado |
 |---|---|
 | `0` | Feito (também para a ajuda). |
-| `1` | O daemon ou o comando recusou. Também: `factory doctor` abaixo de `--min`, `work plan lint` recusado, `factory ratchet check` que mudou. |
+| `1` | O daemon ou o comando recusou. Também: `factory doctor` abaixo de `--min`, `factory verify` com cenário que falhou, `factory bait run` que passou pelo gate, `harness check` ou `harness doctor` que falhou, `work plan lint` recusado, `factory ratchet check` que mudou. |
 | `2` | Erro de uso: comando ou flag desconhecida, argumento faltando. A linha de uso vai para o stderr. |
 | `3` | O daemon não está rodando ("daemon não está rodando (collied)"). |
 
@@ -42,17 +42,17 @@ Os erros vão para o stderr com o prefixo `collie: `. Um comando que o daemon ai
 | `collie model <alvo> <modelo> [--wait] [--timeout <s>]` | Troca o modelo de um agente Claude (`opus`, `sonnet`, `haiku` ou um id). | Qualquer, num alvo ligado por guia |
 | `collie open [<url-ou-app>] [--app <app>]` | Abre uma URL http(s) ou mailto, ou um app: o `open` do sandbox. Só CLI. | Qualquer |
 | `collie events [--since <n>] [--panel <painel>]` | Eventos recentes de plug-in dos painéis que você alcança. | Qualquer |
-| `collie summon <nome> [--preset …] [--model …] [--cwd …] [--paddock …] [--shepherd] [--field \| --no-field] [--connect <a,b>] [<prompt>…]` | Inicia um agente ligado a você por guia. Sem `--preset`, ele recebe o seu. | Pastor |
+| `collie summon <nome> [--preset …] [--model …] [--cwd …] [--paddock …] [--shepherd] [--field \| --no-field \| --bay <nome>] [--net] [--connect <a,b>] [<prompt>…]` | Inicia um agente ligado a você por guia. Sem `--preset`, ele recebe o seu. | Pastor |
 | `collie dismiss <alvo>` | Encerra um agente ligado a você (um sub-Pastor, com tudo o que ele convocou). | Pastor |
 | `collie leash <a> <b>` / `collie unleash <a> <b>` | Liga ou desliga a guia entre dois agentes ligados a você. | Pastor |
 | `collie leash request <alvo> [--reason …]` | Pede uma guia a você: um cartão no app. | Pastor |
 | `collie notify <mensagem>…` | Uma notificação ao usuário (até 2000 caracteres). | Pastor |
 
-`summon --shepherd` cria um sub-Pastor (até 6 terminais próprios, profundidade 2). Veja [Pastor e terminais](/pt/docs/concepts/shepherd-and-terminals).
+`summon --shepherd` cria um sub-Pastor (até 6 terminais próprios, profundidade 2). `--bay <nome>` põe o agente nessa [baia](/pt/docs/features/bays) do seu cercado (só agentes no sandbox; sem `--field`, `--paddock` nem `--cwd`). `--net` captura o HTTP(S) do próprio agente: proxy e CA só no ambiente dele, alvo `term:<id>`; ele pode simular as próprias chamadas com `network rule-add`. Veja [Pastor e terminais](/pt/docs/concepts/shepherd-and-terminals) e [Rede](/pt/docs/features/network).
 
 ## Fields
 
-Só CLI. Os fields são prévia desde a 0.3.0; veja [Fields](/pt/docs/features/fields).
+Só CLI. Veja [Fields](/pt/docs/features/fields). Para um contexto mais longo, com aba e landing próprios, veja [Baias](#baias).
 
 | Comando | O que faz | Quem |
 |---|---|---|
@@ -72,6 +72,30 @@ Só CLI. Os fields são prévia desde a 0.3.0; veja [Fields](/pt/docs/features/f
 | `collie paddock factory <nome> on\|off` | A marca de fábrica. Exige um `collie-work.json` commitado com `static` e `judge` em 1 ou mais. | Você |
 
 `paddock create --factory` e `--repo` são só seus. Veja [Cercados e worktrees](/pt/docs/concepts/paddocks-and-worktrees).
+
+## Baias
+
+Uma baia é uma worktree longa do seu cercado (`bay-<nome>`, branch `collie/bay/<nome>`). Só CLI para o Pastor; o landing é seu. Veja [Baias](/pt/docs/features/bays).
+
+| Comando | O que faz | Quem |
+|---|---|---|
+| `collie bay new <nome> [--from <ref>]` | Cria uma baia (nome com `a-z`, `0-9`, `-`, até 40) a partir do HEAD do seu cercado, ou de `--from`. | Pastor |
+| `collie bay list` / `collie bay get <nome>` | As baias do seu cercado: branch, estado, commits à frente da base, terminais abertos. | Pastor |
+| `collie bay ready <nome>` | Marca como pronta para aterrissar (de ativa, ou de bloqueada de novo). | Pastor |
+| `collie bay land <nome>` | Verifica para o landing: o pre-check na base do seu cercado. Depois de um pre-check verde, só aterrissa sozinha dentro da regra que você fixou ([Quando aterrissa sozinha](/pt/docs/features/bays#quando-aterrissa-sozinha)); o resto deixa um cartão para você. | Pastor |
+| `collie bay cancel <nome>` | Cancela um pre-check em andamento: volta a pronta, mantendo o último pre-check verde. | Pastor |
+| `collie bay drop <nome> [--keep-branch]` | Dispensa os terminais, guarda o trabalho como patch, remove a worktree e, sem `--keep-branch`, a branch. | Pastor |
+
+O lado do dono, com `--paddock <id>` (o app; `admin bay list\|new\|drop\|ready\|cancel` são iguais aos de cima):
+
+| Comando | O que faz |
+|---|---|
+| `collie admin bay land <nome> --paddock <id>` | Aterrissa na base do cercado: pre-check quando o guardado está velho, depois o merge validado. |
+| `collie admin bay cards` / `collie admin bay answer <nome> --paddock <id> --card <id> --allow\|--deny` | Cartões de landing à espera de você; `--allow` aterrissa o par pedido, `--deny` descarta o cartão e a baia continua pronta. |
+| `collie admin bay pr <nome> --paddock <id>` | Empurra só a branch da baia para o remoto do cercado e mostra onde abrir o pull request. Nenhum comando de terminal faz push. |
+| `collie admin bay pr-check <nome> --paddock <id>` | Busca o alvo do PR e marca a baia como aterrissada quando a base contém o commit empurrado (merge ou rebase-merge). |
+| `collie admin bay merged <nome> --paddock <id>` | Sua palavra de que o PR foi mergeado (um squash, por exemplo): de aguardando PR para aterrissada, sem rede. |
+| `collie admin paddock auto-pin --paddock <id> [--show \| --clear \| --expect <hash>]` | Fixa a regra `factory.land.auto` no HEAD do cercado: uma baia só aterrissa sozinha enquanto a regra do arquivo for a fixada. `--show` só lê; para fixar, passe o hash do `--show` que você viu. `--clear` faz todo landing perguntar a você. |
 
 ## Painéis
 
@@ -109,7 +133,7 @@ Um terminal mexe no próprio trabalho; um Pastor também no dos terminais ligado
 | Comando | O que faz | Quem |
 |---|---|---|
 | `collie work run --max <n> [--tries <n>] [--timeout <s>] [--budget <s>] [--gate <cmd>] [--precheck <cmd>] [--parallel <n>] [--notify task\|end] [--preset … \| --model … \| --command … \| --escalate agente:modelo,…]` | Roda as tarefas abertas sem ninguém olhando, depois do seu cartão no app. | Pastor |
-| `collie work run … [--review \| --no-review] [--personas …] [--reviewer-model …] [--auto-land] [--auto-land-max <n>] [--queue]` | Revisão por personas, auto-land, fila. Prévia. | Pastor |
+| `collie work run … [--review \| --no-review] [--personas …] [--reviewer-model …] [--auto-land] [--auto-land-max <n>] [--queue]` | Revisão por personas, auto-land, fila. | Pastor |
 | `collie work stop [--now]` | Para depois do veredito da tentativa atual; `--now`, na hora. | Pastor |
 
 Tetos: `--max` até 30, `--tries` 10, `--timeout` 14 400 s, `--budget` 43 200 s, `--parallel` 4, `--auto-land-max` 5. Padrões do `collie-work.json`: veja [collie-work.json](/pt/docs/reference/collie-work-json). O fluxo está em [Laço](/pt/docs/features/loop).
@@ -120,14 +144,28 @@ Tetos: `--max` até 30, `--tries` 10, `--timeout` 14 400 s, `--budget` 43 200 s,
 
 ## Fábrica
 
-Só CLI, prévia desde a 0.2.0. Veja [Fábrica](/pt/docs/features/factory).
+Só CLI. Veja [Fábrica](/pt/docs/features/factory).
 
 | Comando | O que faz | Quem |
 |---|---|---|
 | `collie factory doctor [--min 0-3]` | Dá nota de 0 a 3 às camadas do perfil (static, judge, verification, review, prose, guardrails); exit 1 abaixo de `--min` (padrão 1). | Qualquer |
+| `collie factory verify [--area <a>]` | Roda os cenários de verificação do perfil (`factory.verification.scenarios`) no sandbox e grava em `.collie/factory/verification-results.json`; exit 1 se um falhou. `--area` roda só os dessa área e mantém os outros resultados. | Qualquer |
 | `collie factory bait list` / `collie factory bait report` | O catálogo de mudanças ruins conhecidas e a taxa de captura por camada e persona. | Qualquer |
+| `collie factory bait run <id> [--timeout <s>]` | Planta uma isca que falha o check num clone descartável do projeto commitado e roda o gate nela (1 a 1800 s, padrão 900). Exit 0 pega, 1 passou, 2 pendente: iscas de veto e de guarda dependem da revisão. Grava a execução em `.collie/factory/bait-results.json`. Prova só o juiz mecânico. | Você (a sua CLI, fora de um terminal do Collie) |
 | `collie factory ratchet check\|update <nome>` | Uma medida cuja linha de base só desce. `check` sai com 1 quando ela mudou. | Qualquer |
 | `collie factory ratchet raise <nome> --reason <texto>` | Sobe a linha de base, com motivo escrito (de 1 a 200 caracteres). | Qualquer |
+
+## Harness
+
+Regras e checks para agentes fora de um laço, a partir da seção `harness` do `collie-work.json`. Veja [Harness](/pt/docs/features/harness).
+
+| Comando | O que faz | Quem |
+|---|---|---|
+| `collie harness explain <comando>` | Qual regra (a commitada, ou uma embutida) o comando entre aspas encontraria: modo (allow, advisory, ask, block), mensagem e o check que `requireBefore` pede. Só leitura; não roda nada. | Qualquer |
+| `collie harness check gate\|smoke\|<área>` | Roda esse check do `collie-work.json` commitado no sandbox do seu terminal e o registra para este terminal e estado da árvore; `requireBefore` só deixa o comando passar depois de um check verde na mesma árvore. Exit 1 se falhar. | Qualquer terminal |
+| `collie harness doctor` | Confere a pasta de ganchos do git do seu terminal: presente, legível, não gravável, os dois scripts executáveis. Exit 1 se houver problema. | Qualquer terminal |
+| `collie harness init [--preset minimo\|estrito\|semgrep] [--print]` | Escreve uma seção `harness` pronta no `collie-work.json` deste projeto (`estrito` pede um `gate`); `--print` mostra o arquivo e não grava nada. Recusado dentro de um terminal do Collie. | Você (a sua CLI) |
+| `collie harness adopt [--paddock … \| --terminal … \| --bay …] [--clear]` | A base do harness passa a ser a commitada no HEAD agora, mesmo que mais frouxa. `--clear` apaga a base: a próxima leitura fixa a do HEAD. Só o dono, pelo canal de admin (o app ainda não tem botão). | Você |
 
 ## Memória e lotes
 
@@ -185,9 +223,9 @@ tabs:
   - label: browser
     body: "`navigate <url>`, `snapshot`, `click <ref>`, `hover <ref>`, `fill <ref> <texto>`, `type <texto>`, `key <tecla>`, `scroll [--ref] [--dy]`, `eval <js>`, `text`, `wait [--text] [--selector] [--timeout]`, `screenshot [--full-page] [--clip x,y,w,h] [--ref] [--out]`, `console [--lines]`, `resize [--width] [--height] [--reset]`, `emulate [--color-scheme] [--reduced-motion]`, `reload [--hard]`, `storage clear|set|get`, `init-script add|list|clear`. Veja [Navegador](/pt/docs/features/browser)."
   - label: device
-    body: "`list`, `screenshot [--out]`, `ui [--all]`, `screen [--ocr | --no-ocr] [--region]`, `wait [--text] [--gone] [--stable] [--then]`, `find <texto> [--role] [--scroll] [--then]`, `tap [<x> <y>] [--ref] [--text] [--id] [--then]`, `swipe <x1> <y1> <x2> <y2> [--ms]`, `text <texto>`, `key <tecla>`, `logcat [--lines] [--grep]`, `install <caminho>`, `launch <pacote>`. Veja [Dispositivos](/pt/docs/features/devices)."
+    body: "`list`, `run --plan <arquivo> [--panel] [--serial] [--confirm-destructive]`, `flow [status|on|off] [--paddock]`, `screenshot [--out]`, `ui [--all]`, `screen [--ocr | --no-ocr] [--region]`, `wait [--text] [--gone] [--stable] [--then]`, `find <texto> [--role] [--scroll] [--then]`, `tap [<x> <y>] [--ref] [--text] [--id] [--then]`, `swipe <x1> <y1> <x2> <y2> [--ms]`, `text <texto>`, `key <tecla>`, `logcat [--lines] [--grep]`, `install <caminho>`, `launch <pacote>`. `run` executa um plano de até 200 passos (`tap`, `text`, `swipe`, `key`, `launch`; arquivo comum no seu projeto, até 256 KiB), para na primeira tela diferente da esperada e para antes de um passo destrutivo, a menos que você passe `--confirm-destructive` (só seu). `flow on` liga o log de ações do cercado: opt-in, só seu. Veja [Dispositivos](/pt/docs/features/devices)."
   - label: network
-    body: "`attach [--serial]`, `detach`, `status`, `list [--limit] [--host]`, `get <id>`, `curl <id>`, `clear`, `rule-add`, `rule-list`, `rule-remove|rule-enable|rule-disable <id>`, `rule-clear`. Veja [Rede](/pt/docs/features/network)."
+    body: "`targets` (o que dá para capturar agora: emuladores, simuladores, `term:<id>`, o host; não liga nada), `attach [--serial] [--target <id>] [--all-sims]`, `detach [--target] [--purge]`, `status`, `list [--limit] [--host]`, `get <id> [--reveal]`, `curl <id> [--reveal]`, `clear`, `rule-add`, `rule-list`, `rule-remove|rule-enable|rule-disable <id>`, `rule-clear`. `status`, `list`, `get`, `curl` e `clear` também aceitam `--target`. `--reveal` mostra Authorization e Cookie, só no seu próprio `term:`. `rule-add` aceita `--name --method --host --path --query --status --header --body|--body-file|--file --remote --delay --drop --from --serial --target --disabled`; a regra do seu próprio `term:` (de `summon --net`) nasce ligada, as outras esperam o seu OK. `--all-sims` e `--purge` são para simuladores iOS. Veja [Rede](/pt/docs/features/network)."
   - label: design
     body: "`files`, `new <nome>`, `run <comando> [--params]`, `batch`, `inspect [--node] [--depth]`, `screenshot [--node] [--out]`, `export --format html|css|react|figcraft`, `help [<busca>]`, `prefer artifact|figcraft|ask`, e `design system list|create|publish|history|use|undo|revert|tokens|bind|style|place|mode` (a maioria pede `--reason`). Veja [Design e artifacts](/pt/docs/features/design-and-artifacts)."
   - label: artifact
@@ -219,9 +257,9 @@ Veja [Plug-ins](/pt/docs/features/plugins).
 | Comando | O que faz |
 |---|---|
 | `collie mcp` | O servidor MCP (stdio) de um terminal Claude. |
-| `collie hook <nome>` | Entradas dos ganchos: `claude-session-start`, `claude-prompt`, `claude-tool`, `claude-stop`, `claude-subagent-stop`, `claude-precompact`, `claude-session-end`, `claude-notification`, `claude-statusline`, `cursor-session-start`, `cursor-tool`, `codex-notify`, `generic-stop`. Sai sempre com 0. Veja [Ganchos dos agentes](/pt/docs/internals/agent-hooks). |
+| `collie hook <nome>` | Entradas dos ganchos: `claude-session-start`, `claude-prompt`, `claude-pretool`, `claude-tool`, `claude-stop`, `claude-subagent-stop`, `claude-precompact`, `claude-session-end`, `claude-notification`, `claude-statusline`, `cursor-session-start`, `cursor-pretool`, `cursor-tool`, `codex-notify`, `generic-stop`. Sai sempre com 0. Os dois ganchos `…-pretool` aceitam `--timeout <s>` e `--fail-closed`, que o harness define na abertura. Veja [Ganchos dos agentes](/pt/docs/internals/agent-hooks). |
 
-Os grupos `admin …`, `android …`, `design engine …` e `app update …` são do app: criar e reiniciar terminais, o modo do sandbox, exportar e importar dados, parear o celular, o SDK do Android, o motor de design e as atualizações do app. Um agente recebe "the admin token can't be used from inside a Collie terminal".
+Os grupos `admin …`, `android …`, `design engine …` e `app update …` são do app: criar e reiniciar terminais, o modo do sandbox, exportar e importar dados, parear o celular, o SDK do Android, o motor de design e as atualizações do app. O landing das [baias](/pt/docs/features/bays) (`admin bay …`, `admin paddock auto-pin`) está listado acima. `admin network attach-host --only <globs>` captura o Mac inteiro, só para esses hosts; `admin network detach-host [--keep-ca]` encerra e, por padrão, remove a confiança na CA. Um agente recebe "the admin token can't be used from inside a Collie terminal".
 
 ## Ambiente
 

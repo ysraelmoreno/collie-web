@@ -1,11 +1,11 @@
 ---
 title: "CLI"
-description: "Every collie command at v0.3.1, by group, with who may run it."
+description: "Every collie command of the upcoming stable release, by group, with who may run it."
 ---
 
 `collie` is the command line that agents and you use to talk to the [daemon](/docs/internals/daemon-and-socket). Inside a Collie terminal it is first on `PATH` and already carries the terminal's token. Most commands are also MCP tools for Claude terminals, named with `_` instead of spaces (`collie work status` is `work_status`).
 
-This page lists the commands of v0.3.1. The CLI's own help is the source of every flag: `collie --help`, `collie <group> --help`, `collie <command> --help`.
+This page lists the commands of the upcoming stable release. The CLI's own help is the source of every flag: `collie --help`, `collie <group> --help`, `collie <command> --help`.
 
 ## Conventions
 
@@ -22,7 +22,7 @@ collie mcp
 | Exit code | Meaning |
 |---|---|
 | `0` | Done (also for help). |
-| `1` | The daemon or the command refused. Also: `factory doctor` below `--min`, a refused `work plan lint`, a `factory ratchet check` that changed. |
+| `1` | The daemon or the command refused. Also: `factory doctor` below `--min`, a `factory verify` with a failed scenario, a `factory bait run` that got past the gate, a failed `harness check` or `harness doctor`, a refused `work plan lint`, a `factory ratchet check` that changed. |
 | `2` | Usage error: unknown command or flag, missing argument. The usage line goes to stderr. |
 | `3` | The daemon is not running ("daemon is not running (collied)"). |
 
@@ -42,17 +42,17 @@ Errors go to stderr prefixed with `collie: `. A command the daemon does not know
 | `collie model <target> <model> [--wait] [--timeout <s>]` | Switches a Claude agent's model (`opus`, `sonnet`, `haiku` or an id). | Any, on a leashed target |
 | `collie open [<url-or-app>] [--app <app>]` | Opens an http(s) or mailto URL, or an app: the sandbox's `open`. CLI only. | Any |
 | `collie events [--since <n>] [--panel <panel>]` | Recent plug-in events from the panels you reach. | Any |
-| `collie summon <name> [--preset …] [--model …] [--cwd …] [--paddock …] [--shepherd] [--field \| --no-field] [--connect <a,b>] [<prompt>…]` | Starts an agent leashed to you. Without `--preset` it gets yours. | Shepherd |
+| `collie summon <name> [--preset …] [--model …] [--cwd …] [--paddock …] [--shepherd] [--field \| --no-field \| --bay <name>] [--net] [--connect <a,b>] [<prompt>…]` | Starts an agent leashed to you. Without `--preset` it gets yours. | Shepherd |
 | `collie dismiss <target>` | Ends an agent leashed to you (a sub-Shepherd with everything it summoned). | Shepherd |
 | `collie leash <a> <b>` / `collie unleash <a> <b>` | Leashes or unleashes two agents both leashed to you. | Shepherd |
 | `collie leash request <target> [--reason …]` | Asks you for a leash: a card in the app. | Shepherd |
 | `collie notify <message>…` | A notification to the user (up to 2000 characters). | Shepherd |
 
-`summon --shepherd` makes a sub-Shepherd (up to 6 terminals of its own, depth 2). See [Shepherd and terminals](/docs/concepts/shepherd-and-terminals).
+`summon --shepherd` makes a sub-Shepherd (up to 6 terminals of its own, depth 2). `--bay <name>` puts the agent in that [bay](/docs/features/bays) of your paddock (sandboxed agents only; no `--field`, `--paddock` or `--cwd`). `--net` captures the agent's own HTTP(S): a proxy and CA only in its environment, target `term:<id>`; it may mock its own calls with `network rule-add`. See [Shepherd and terminals](/docs/concepts/shepherd-and-terminals) and [Network](/docs/features/network).
 
 ## Fields
 
-CLI only. Fields are a preview since 0.3.0; see [Fields](/docs/features/fields).
+CLI only. See [Fields](/docs/features/fields). For a longer-lived context with its own tab and landing, see [Bays](#bays).
 
 | Command | What it does | Who |
 |---|---|---|
@@ -72,6 +72,30 @@ CLI only. Fields are a preview since 0.3.0; see [Fields](/docs/features/fields).
 | `collie paddock factory <name> on\|off` | The factory mark. Needs a committed `collie-work.json` with `static` and `judge` at 1 or more. | App |
 
 `paddock create --factory` and `--repo` are yours only. See [Paddocks and worktrees](/docs/concepts/paddocks-and-worktrees).
+
+## Bays
+
+A bay is a long-lived worktree of your paddock (`bay-<name>`, branch `collie/bay/<name>`). CLI only for the Shepherd; the landing is the owner's. See [Bays](/docs/features/bays).
+
+| Command | What it does | Who |
+|---|---|---|
+| `collie bay new <name> [--from <ref>]` | Creates a bay (name `a-z`, `0-9`, `-`, up to 40) cut from your paddock's HEAD, or from `--from`. | Shepherd |
+| `collie bay list` / `collie bay get <name>` | Your paddock's bays: branch, state, commits past the base, open terminals. | Shepherd |
+| `collie bay ready <name>` | Marks it ready to land (from active, or blocked again). | Shepherd |
+| `collie bay land <name>` | Verifies it for landing: the pre-check on your paddock's base. After a green pre-check it lands on its own only within the rule you pinned ([When it lands on its own](/docs/features/bays#when-it-lands-on-its-own)); anything else leaves you a card. | Shepherd |
+| `collie bay cancel <name>` | Cancels a running pre-check: back to ready, the last green pre-check kept. | Shepherd |
+| `collie bay drop <name> [--keep-branch]` | Dismisses its terminals, keeps the work as a patch, removes the worktree and, without `--keep-branch`, the branch. | Shepherd |
+
+The owner's side, with `--paddock <id>` (the app; `admin bay list\|new\|drop\|ready\|cancel` are the same as above):
+
+| Command | What it does |
+|---|---|
+| `collie admin bay land <name> --paddock <id>` | Lands it on the paddock's base: a pre-check when the kept one is stale, then the validated merge. |
+| `collie admin bay cards` / `collie admin bay answer <name> --paddock <id> --card <id> --allow\|--deny` | Landing cards waiting for you; `--allow` lands the asked pair, `--deny` drops the card and the bay stays ready. |
+| `collie admin bay pr <name> --paddock <id>` | Pushes only the bay's branch to the paddock's remote and shows where to open the pull request. No terminal command pushes. |
+| `collie admin bay pr-check <name> --paddock <id>` | Fetches the PR's target and marks the bay landed when the base contains its pushed commit (merge or rebase-merge). |
+| `collie admin bay merged <name> --paddock <id>` | Your word that the PR was merged (a squash, say): awaiting PR to landed, no network. |
+| `collie admin paddock auto-pin --paddock <id> [--show \| --clear \| --expect <hash>]` | Pins the `factory.land.auto` rule at the paddock's HEAD: a bay lands on its own only while the file's rule is the pinned one. `--show` only reads; to pin, pass the hash of the `--show` you saw. `--clear` makes every landing ask you. |
 
 ## Panels
 
@@ -109,7 +133,7 @@ A terminal works on its own work; a Shepherd also on the works of terminals leas
 | Command | What it does | Who |
 |---|---|---|
 | `collie work run --max <n> [--tries <n>] [--timeout <s>] [--budget <s>] [--gate <cmd>] [--precheck <cmd>] [--parallel <n>] [--notify task\|end] [--preset … \| --model … \| --command … \| --escalate agent:model,…]` | Runs the open tasks unattended, after your card in the app. | Shepherd |
-| `collie work run … [--review \| --no-review] [--personas …] [--reviewer-model …] [--auto-land] [--auto-land-max <n>] [--queue]` | Review by personas, auto-land, queue. Preview. | Shepherd |
+| `collie work run … [--review \| --no-review] [--personas …] [--reviewer-model …] [--auto-land] [--auto-land-max <n>] [--queue]` | Review by personas, auto-land, queue. | Shepherd |
 | `collie work stop [--now]` | Stops after the current attempt's verdict; `--now` at once. | Shepherd |
 
 Ceilings: `--max` up to 30, `--tries` 10, `--timeout` 14 400 s, `--budget` 43 200 s, `--parallel` 4, `--auto-land-max` 5. Defaults from `collie-work.json`: see [collie-work.json](/docs/reference/collie-work-json). The flow is in [Loop](/docs/features/loop).
@@ -120,14 +144,28 @@ Ceilings: `--max` up to 30, `--tries` 10, `--timeout` 14 400 s, `--budget` 43 20
 
 ## Factory
 
-CLI only, preview since 0.2.0. See [Factory](/docs/features/factory).
+CLI only. See [Factory](/docs/features/factory).
 
 | Command | What it does | Who |
 |---|---|---|
 | `collie factory doctor [--min 0-3]` | Scores the profile's layers (static, judge, verification, review, prose, guardrails) from 0 to 3; exit 1 below `--min` (default 1). | Any |
+| `collie factory verify [--area <a>]` | Runs the profile's verification scenarios (`factory.verification.scenarios`) in the sandbox and records them in `.collie/factory/verification-results.json`; exit 1 when one failed. `--area` runs only that area's and keeps the other results. | Any |
 | `collie factory bait list` / `collie factory bait report` | The catalog of known-bad changes and the capture rate per layer and persona. | Any |
+| `collie factory bait run <id> [--timeout <s>]` | Plants a check-fail bait in a disposable clone of the committed project and runs the gate on it (1 to 1800 s, default 900). Exit 0 caught, 1 got past, 2 pending: veto and guard baits need the review. Records the run in `.collie/factory/bait-results.json`. Proves only the mechanical judge. | App (your CLI, outside a Collie terminal) |
 | `collie factory ratchet check\|update <name>` | A measure whose baseline only goes down. `check` exits 1 when it changed. | Any |
 | `collie factory ratchet raise <name> --reason <text>` | Raises the baseline, with a written reason (1 to 200 characters). | Any |
+
+## Harness
+
+Rules and checks for agents outside a loop, from the `harness` section of `collie-work.json`. See [Harness](/docs/features/harness).
+
+| Command | What it does | Who |
+|---|---|---|
+| `collie harness explain <command>` | Which rule (the committed one, or a built-in) the quoted command would hit: mode (allow, advisory, ask, block), message and the check `requireBefore` asks for. Read only; runs nothing. | Any |
+| `collie harness check gate\|smoke\|<area>` | Runs that check of the committed `collie-work.json` in your terminal's sandbox and records it for this terminal and tree state; `requireBefore` lets the command through only after a passing check on the same tree. Exit 1 when it fails. | Any terminal |
+| `collie harness doctor` | Checks your terminal's git hooks folder: present, readable, not writable, both scripts executable. Exit 1 on a problem. | Any terminal |
+| `collie harness init [--preset minimo\|estrito\|semgrep] [--print]` | Writes a ready-made `harness` section into this project's `collie-work.json` (`estrito` needs a `gate`); `--print` shows the file and writes nothing. Refused inside a Collie terminal. | App (your CLI) |
+| `collie harness adopt [--paddock … \| --terminal … \| --bay …] [--clear]` | The harness base becomes the one committed at HEAD now, even if looser. `--clear` deletes the base: the next read pins HEAD's. Owner only, through the admin channel (no button in the app yet). | You |
 
 ## Memory and lots
 
@@ -185,9 +223,9 @@ tabs:
   - label: browser
     body: "`navigate <url>`, `snapshot`, `click <ref>`, `hover <ref>`, `fill <ref> <text>`, `type <text>`, `key <key>`, `scroll [--ref] [--dy]`, `eval <js>`, `text`, `wait [--text] [--selector] [--timeout]`, `screenshot [--full-page] [--clip x,y,w,h] [--ref] [--out]`, `console [--lines]`, `resize [--width] [--height] [--reset]`, `emulate [--color-scheme] [--reduced-motion]`, `reload [--hard]`, `storage clear|set|get`, `init-script add|list|clear`. See [Browser](/docs/features/browser)."
   - label: device
-    body: "`list`, `screenshot [--out]`, `ui [--all]`, `screen [--ocr | --no-ocr] [--region]`, `wait [--text] [--gone] [--stable] [--then]`, `find <text> [--role] [--scroll] [--then]`, `tap [<x> <y>] [--ref] [--text] [--id] [--then]`, `swipe <x1> <y1> <x2> <y2> [--ms]`, `text <text>`, `key <key>`, `logcat [--lines] [--grep]`, `install <path>`, `launch <package>`. See [Devices](/docs/features/devices)."
+    body: "`list`, `run --plan <file> [--panel] [--serial] [--confirm-destructive]`, `flow [status|on|off] [--paddock]`, `screenshot [--out]`, `ui [--all]`, `screen [--ocr | --no-ocr] [--region]`, `wait [--text] [--gone] [--stable] [--then]`, `find <text> [--role] [--scroll] [--then]`, `tap [<x> <y>] [--ref] [--text] [--id] [--then]`, `swipe <x1> <y1> <x2> <y2> [--ms]`, `text <text>`, `key <key>`, `logcat [--lines] [--grep]`, `install <path>`, `launch <package>`. `run` runs a plan of up to 200 steps (`tap`, `text`, `swipe`, `key`, `launch`; a regular file in your project up to 256 KiB), stops at the first screen that is not the expected one, and stops before a destructive step unless you pass `--confirm-destructive` (yours only). `flow on` turns on the paddock's action log: opt-in, yours only. See [Devices](/docs/features/devices)."
   - label: network
-    body: "`attach [--serial]`, `detach`, `status`, `list [--limit] [--host]`, `get <id>`, `curl <id>`, `clear`, `rule-add`, `rule-list`, `rule-remove|rule-enable|rule-disable <id>`, `rule-clear`. See [Network](/docs/features/network)."
+    body: "`targets` (what can be captured now: emulators, simulators, `term:<id>`, the host; attaches nothing), `attach [--serial] [--target <id>] [--all-sims]`, `detach [--target] [--purge]`, `status`, `list [--limit] [--host]`, `get <id> [--reveal]`, `curl <id> [--reveal]`, `clear`, `rule-add`, `rule-list`, `rule-remove|rule-enable|rule-disable <id>`, `rule-clear`. `status`, `list`, `get`, `curl` and `clear` take `--target` too. `--reveal` shows Authorization and Cookie, only on your own `term:`. `rule-add` takes `--name --method --host --path --query --status --header --body|--body-file|--file --remote --delay --drop --from --serial --target --disabled`; a rule for your own `term:` (from `summon --net`) is born on, the others wait for your OK. `--all-sims` and `--purge` are for iOS simulators. See [Network](/docs/features/network)."
   - label: design
     body: "`files`, `new <name>`, `run <command> [--params]`, `batch`, `inspect [--node] [--depth]`, `screenshot [--node] [--out]`, `export --format html|css|react|figcraft`, `help [<query>]`, `prefer artifact|figcraft|ask`, and `design system list|create|publish|history|use|undo|revert|tokens|bind|style|place|mode` (most need `--reason`). See [Design and artifacts](/docs/features/design-and-artifacts)."
   - label: artifact
@@ -219,9 +257,9 @@ See [Plug-ins](/docs/features/plugins).
 | Command | What it does |
 |---|---|
 | `collie mcp` | The MCP server (stdio) of a Claude terminal. |
-| `collie hook <name>` | Hook entry points: `claude-session-start`, `claude-prompt`, `claude-tool`, `claude-stop`, `claude-subagent-stop`, `claude-precompact`, `claude-session-end`, `claude-notification`, `claude-statusline`, `cursor-session-start`, `cursor-tool`, `codex-notify`, `generic-stop`. Always exits 0. See [Agent hooks](/docs/internals/agent-hooks). |
+| `collie hook <name>` | Hook entry points: `claude-session-start`, `claude-prompt`, `claude-pretool`, `claude-tool`, `claude-stop`, `claude-subagent-stop`, `claude-precompact`, `claude-session-end`, `claude-notification`, `claude-statusline`, `cursor-session-start`, `cursor-pretool`, `cursor-tool`, `codex-notify`, `generic-stop`. Always exits 0. The two `…-pretool` hooks take `--timeout <s>` and `--fail-closed`, which the harness sets at launch. See [Agent hooks](/docs/internals/agent-hooks). |
 
-The `admin …`, `android …`, `design engine …` and `app update …` groups are the app's: spawning and restarting terminals, the sandbox mode, data export and import, phone pairing, the Android SDK, the design engine and app updates. An agent gets "the admin token can't be used from inside a Collie terminal".
+The `admin …`, `android …`, `design engine …` and `app update …` groups are the app's: spawning and restarting terminals, the sandbox mode, data export and import, phone pairing, the Android SDK, the design engine and app updates. The landing of [bays](/docs/features/bays) (`admin bay …`, `admin paddock auto-pin`) is listed above. `admin network attach-host --only <globs>` captures the whole Mac, only for those hosts; `admin network detach-host [--keep-ca]` stops it and, by default, removes the CA's trust. An agent gets "the admin token can't be used from inside a Collie terminal".
 
 ## Environment
 

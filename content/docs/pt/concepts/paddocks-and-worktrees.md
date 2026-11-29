@@ -1,6 +1,6 @@
 ---
 title: "Cercados e worktrees"
-description: "O Pasto, cercados como worktrees do git, cercados de pasta, o land, e onde entram fields e faixas do laço."
+description: "O Pasto, cercados como worktrees do git, cercados de pasta, o land, e onde entram baias, fields e faixas do laço."
 ---
 
 O Collie isola o trabalho com worktrees do git. O checkout do seu repositório é o **Pasto**. Cada **cercado** é uma segunda worktree do mesmo repositório, numa branch própria, em `.collie/paddocks/<nome>`. Os agentes de um cercado editam e commitam ali; o seu checkout não muda até você integrar (land) o cercado.
@@ -25,7 +25,7 @@ O Collie registra cada cercado com o nome, a raiz do repositório, o caminho, a 
 
 ## O Pasto
 
-No canvas, o Pasto guarda os terminais e painéis que não estão em nenhum cercado. Na disposição **Trilho** ele não é um item fixo: aparece só enquanto guarda algo, quando está selecionado, ou quando não há cercado. Na **Compacta** ele é sempre o chip "Pasto".
+Na barra lateral o Pasto guarda os terminais e painéis que não estão em nenhum cercado. Não é um item fixo: aparece só enquanto guarda algo, enquanto está selecionado, ou quando não há cercado.
 
 Excluir um cercado manda os painéis de canvas dele para o Pasto; os registros dos terminais parados saem do cercado e voltam a apontar para a raiz do repositório.
 
@@ -51,19 +51,24 @@ Um land integra a branch do cercado na branch base, no Pasto. Os modos são **Me
 
 O `.collie/memory` do cercado é commitado antes (`collie: memory`), e a memória entra junto com o código. Num conflito, o Collie lista os arquivos, aborta o merge e deixa as duas branches como estavam.
 
+Uma [baia](/pt/docs/features/bays#aterrissar-uma-baia) tem um landing próprio, menor: integra a baia na branch do cercado depois de um pre-check que testa o resultado exato. O **Abrir PR** dela publica só a branch da baia, sem hooks, e só com o seu clique; não é este land.
+
 O land também fecha o [trabalho](/pt/docs/features/work-log) que estava aberto naquela branch (não um land `pr`, que ainda não foi integrado).
 
 ## Um cercado, vários agentes
 
-Vários terminais podem dividir um cercado: um Pastor e os agentes que ele convoca nascem nele por padrão. Eles dividem uma worktree, então dois agentes editando os mesmos arquivos ao mesmo tempo vão se atropelar. Três jeitos de dividir esse trabalho:
+Vários terminais podem dividir um cercado: um Pastor e os agentes que ele convoca nascem nele por padrão. Eles dividem uma worktree, então dois agentes editando os mesmos arquivos ao mesmo tempo vão se atropelar. Quatro jeitos de dividir esse trabalho:
 
 | Precisa de | Use |
 |---|---|
 | Esforços separados, branches separadas | um cercado para cada |
-| Vários agentes num esforço, em paralelo | [fields](/pt/docs/features/fields) (prévia, 0.3.0): `collie summon <nome> --field` dá a cada agente uma worktree própria `.collie/paddocks/field-<nome>` em `collie/field/<nome>`, cortada do HEAD do cercado; `collie field land <nome>` integra de volta no cercado |
+| Uma feature que dura, com agentes, laço e landing próprios | uma [baia](/pt/docs/features/bays): `collie bay new <nome>` cria uma segunda worktree `.collie/paddocks/bay-<nome>` em `collie/bay/<nome>`, com aba própria; aterrissa por um merge testado ou por um PR |
+| Vários agentes num esforço, em paralelo | [fields](/pt/docs/features/fields): `collie summon <nome> --field` dá a cada agente uma worktree própria `.collie/paddocks/field-<nome>` em `collie/field/<nome>`, cortada do HEAD do cercado; `collie field land <nome>` integra de volta no cercado |
 | Uma lista de tarefas com checks | o [laço](/pt/docs/features/loop): `collie work run --parallel <n>` (até 4) roda cada tarefa numa faixa (worktree temporária) e integra uma de cada vez |
 
-O sandbox de um field é estrito e só dele: grava a própria árvore e a própria branch, e o cercado, os outros fields e as faixas ficam fechados.
+O sandbox de um field e o de uma baia são estritos e só deles: gravam a própria árvore e a própria branch, e o cercado, os outros fields, as baias e as faixas ficam fechados.
+
+Para esses nomes ficarem livres, um cercado não pode se chamar `bay`, `field` ou `lane`, nem começar com `bay-`, `field-` ou `lane-`. Um cercado com baias não pode ser excluído: descarte as baias antes.
 
 ## Quem pode o quê
 
@@ -74,6 +79,8 @@ O sandbox de um field é estrito e só dele: grava a própria árvore e a própr
 | Mudar o status | você, o Pastor criador ou um terminal do cercado |
 | Land (merge, squash, rebase) / excluir | você, ou o Pastor que o criou |
 | Land como PR | só você |
+| Criar, marcar pronta, verificar e descartar uma baia | um Pastor do cercado (o próprio); você no app |
+| Aterrissar uma baia, abrir o PR dela | só você (o `bay land` de um agente só verifica, ou aterrissa dentro da regra que você fixou) |
 | Marcar como "Cercado fábrica" | só você, nunca um agente ([Fábrica](/pt/docs/features/factory)) |
 
 Um sub-Pastor não cria cercados: fica no de quem o convocou.
@@ -86,4 +93,5 @@ Um repositório que já tem `.orq/` continua usando essa pasta, e os cercados no
 
 - [Como tudo se liga](/pt/docs/concepts/how-it-connects)
 - [Pastor e terminais](/pt/docs/concepts/shepherd-and-terminals)
+- [Baias](/pt/docs/features/bays): uma worktree longa com aba, laço e landing próprios.
 - [Boas práticas](/pt/docs/guides/best-practices): quando abrir um cercado e de que tamanho integrar.

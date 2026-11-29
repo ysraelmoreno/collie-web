@@ -27,7 +27,9 @@ A terminal also belongs to at most one paddock (or the Pasture) and at most one 
 
 A terminal reaches exactly the terminals that are leashed to it, directly. There is no transitivity: if A is leashed to B and B to C, A does not reach C. Only sandboxed terminals take part. A **free terminal** (no sandbox) is never reached by any leash and reaches nobody.
 
-The same rule covers panels. A canvas panel (Browser, Device, Design…) is reachable by the terminals leashed to it; a panel in a dock is reachable by every terminal. Tools for panels a terminal cannot reach are hidden from its MCP list.
+The same rule covers panels. A canvas panel (Browser, Device, Design…) is reachable by the terminals leashed to it; a panel in a dock is reachable by every terminal. Tools for panels a terminal cannot reach are hidden from its MCP list. A Device panel adds a second rule: one device belongs to one paddock at a time (see [Devices](/docs/features/devices#one-device-one-paddock)).
+
+In the sidebar, the current paddock shows this as a tree: a Shepherd's summoned terminals sit indented under it, which is the leash drawn as a list. The tree is a view; the leash is still the permission.
 
 Leashes come from three places:
 
@@ -48,7 +50,7 @@ collie check <name>              # its recent output (--lines, --screen)
 collie reply "<text>"            # answer the ask you were sent (up to 8 KiB)
 ```
 
-It also opens its own browsers for testing (up to 8, headless unless `--visible`) and Previews, reads and writes memory, keeps its [work log](/docs/features/work-log) and asks you for sandbox access with `collie access request`. A blocked access becomes a card in the app: ask, don't work around it.
+It also opens its own browsers for testing (up to 8, headless unless `--visible`) and Previews, reads and writes memory, keeps its [work log](/docs/features/work-log) and asks you for sandbox access with `collie access request`. A blocked access becomes a card in the app, on the node and under **Needs you (n)** in the sidebar's foot: ask, don't work around it. A leash request from a Shepherd (`collie leash request`) lands in the same list.
 
 The reply of an `ask` is the target's last message when its turn ends: a Claude hook, a `collie reply`, or idleness for agents with no end-of-turn hook (shell, Cursor). `collie reply` with no ask waiting says to use `collie notify` instead.
 

@@ -48,6 +48,12 @@ collie memory save --kind map --subject work-store --path Sources/Work \
 
 A new save on the same `--subject` replaces the old one. `search` returns 10 results by default, at most 50.
 
+### Search at the start of each task
+
+`collie memory task "<what you are about to do>"` is the call for the start of a task: it returns new rules, retractions and the memories relevant to that line. An agent that reads the orientation is told the habit: search per task, read what it uses with `collie memory get <id>`, and cite the id.
+
+In a [loop](/docs/features/loop), Collie adds that to each task's prompt by itself, as one fixed line of at most 400 bytes. It suggests up to four search terms taken from the task: identifiers and path parts of the title, of the spec's header, of the spec's path and of each `--scope` path (`Sources/Cart/Total.swift` gives `total` and `cart`). Plain words, noise words (`task`, `fix`, `test`, `docs`…) and anything that looks like a secret are left out, and no memory text goes into the line. The agent then runs `collie memory search "<term>"`, reads what it will use and cites the 8-letter id in its result. `memory stats` counts those searches per agent: how many task searches, and the share of loop tasks that had at least one.
+
 ## What gets injected, and when
 
 ```stats
@@ -64,15 +70,27 @@ items:
 | Each prompt | Board posts addressed to you, the user's comments on your pages, then memories relevant to the prompt, without repeats. |
 | After compaction | Your active work (open tasks, last 3 notes), the last board post to you, the lot's last 3 status posts, then the index. |
 
+A memory is injected once per session: it does not come back after a restart of the service, and a compaction lets each one back in once. Near-duplicates (same kind and scope, with the same subject, similar titles or very close meaning) never enter one block together: the best one does and the rest count as seen. The lines Collie writes around them follow the [language](/docs/getting-started/install#language) set in Preferences.
+
 Each memory injected in full starts with a short id. Only Claude gets this injection. Codex gets nothing at start or per
 prompt: it reads the board with `collie lot board` and the comments with `collie comment list`.
 
 ## The lifecycle
 
-A new project memory is born **provisional**. If nobody uses it, it is archived (reversible, with a line in the digest)
-after 21 days for decisions and maps, 60 days for pitfalls and procedures. Used with profit on 2 days and in 2 sessions,
-it becomes **earned**. Used enough over weeks and confirmed by the curator, it becomes **long term**: up to 12 per
-project, at most 3 of them injected in full at start. Memories you pin or edit stay out of this cycle.
+A new project memory is born **provisional**. If nobody uses it, it is archived (reversible, with a line in the digest) after 21 days for decisions and maps, 60 days for pitfalls and procedures. Used on 2 days and in 2 sessions **with at least one use that has evidence**, it becomes **earned**. Used enough over weeks and confirmed by the curator, it becomes **long term**: up to 12 per project, at most 3 of them injected in full at start. Memories you pin or edit stay out of this cycle.
+
+### What counts as a use
+
+Injecting a memory is not using it. Collie counts:
+
+| Use | When it counts | Evidence |
+|---|---|---|
+| Citation | the agent's last message names the memory's 8-letter id, or its whole title (3 words or more) | yes |
+| Read | `collie memory get <id>` of a memory injected in this session | yes |
+| `flag --useful` | only in a session that already got a prompt of your own, at most 3 per session | yes |
+| Implicit | you send the next prompt and do not correct the memory | no |
+
+A prompt another agent or a loop sent does not count as implicit use. A loop attempt's injected memories wait for its verdict and count only if the task passed on the first try; what the attempt cited or read then becomes evidence. Memories already earned keep their tier; only new promotions need the evidence. Searches and reads also feed the search ranking, but a read only weighs while it is less than 30 days old.
 
 ### Judge what was injected
 
@@ -111,10 +129,27 @@ returns to the injection.
 
 ## Observability
 
-`collie memory stats [--since 7d|24h|2w|<ISO date>]` shows coverage (prompts with at least one memory), injections and
-tokens per day, the most used, the **dead** ones (more than 30 days without injection), repeated corrections and the
-curator's cost. The "Observability" tab of the "Memory" panel shows the same, with **Export JSON**. Events are
-written to `~/Library/Application Support/Collie/metrics/`, never with memory or conversation text.
+```sh
+collie memory stats                      # text, last 7 days
+collie memory stats --since 24h --lot checkout
+collie memory stats --json               # the full report
+```
+
+`--since` takes `7d` (default), `24h`, `2w` or an ISO date; `--project`, `--lot` and `--terminal` narrow it (an agent sees only its own lot, project and the global scope). The JSON has coverage (prompts with at least one memory), injections and tokens per day, the most used, the **dead** ones (more than 30 days without injection), repeated corrections and the curator's cost. The text output shows the health of the learning loop, for example:
+
+```text
+Coverage: 71.4% of prompts with memory (50 of 70)
+Precision (loose): 42.0% of injected counted as used (21 of 50)
+Use with evidence: 18.0% of injections (9 of 50)
+Tiers: provisional 14 · earned 6 · longTerm 2 · contested 1
+earned by: evidence 3 · implicit 2 · unknown 1
+Cohort before/after 2026-11-26: provisional 9/5 · earned 4/2 · longTerm 2/0
+Provisional expiring within 7 days with no evidence: 3
+```
+
+**Precision** is the loose number: it includes implicit uses. **Use with evidence** is the strict one: citations, reads and `--useful` flags. **earned by** says what earned each memory, and the **cohort** line splits the tiers into memories given before and after 26 November 2026, the day earned started to need evidence. The last line counts provisional memories that will expire within a week with nothing to show for them.
+
+The "Observability" tab of the "Memory" panel (⌘K → **Memory**) shows the same, for 24 h, 7, 30 or 90 days, with **Export JSON**. The curator's failures are grouped by reason and provider, a test call of the curator is left out of the counts, and a job parked in the curator's `failed/` folder is deleted after 7 days. Events are written to `~/Library/Application Support/Collie/metrics/`, never with memory or conversation text.
 
 ```callout
 kind: note
@@ -127,4 +162,5 @@ body: Every session uses memory, so there is no controlled comparison. Collie sh
 - A memory is data, not an order. Check a memory that names a file or a flag before you act on it, and flag it
   `--outdated` when it is wrong.
 - Saving with a `--subject` that already exists replaces that memory. Use a new subject for a new fact.
+- `flag --useful` is for a memory that helped *you*, in a session you started. An agent that flags everything `--useful` on its own counts nothing.
 - A lot's memory is invisible outside it. Promote what the whole project should know.

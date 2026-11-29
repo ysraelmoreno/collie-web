@@ -36,6 +36,62 @@ body: The consent sheet says it plainly — `collied` keeps your terminals alive
 
 If you click **Quit** on that sheet, nothing is installed and the app closes.
 
+## The window
+
+Collie is one window: a **sidebar** on the left (240 pt wide) and the canvas beside it. There is no second panel layout to pick. Press ⌘\ to collapse the sidebar to icons (56 pt) and again to bring it back.
+
+```text
+ ┌ sidebar ─────────┬─ canvas ─────────────────────────────┐
+ │ ＋ New agent      │  [tabs]              ⌘K  − 100% +  Fit │
+ │ Paddocks       ＋ │                                        │
+ │  ▸ checkout       │        nodes, leashes, panels          │
+ │  ● api   2 working│                                        │
+ │ ─────────────────│                                        │
+ │ Needs you (1)     │                                        │
+ │ Usage 38%         │                                        │
+ │ Preferences   ⌘, │                                        │
+ └───────────────────┴────────────────────────────────────────┘
+```
+
+- **＋ New agent** is a menu: **Plain terminal**, **Panel…** and **From a herd…**.
+- **Paddocks** lists the Pasture (as "Pasture", while it has something in it) and each paddock by name, with its state in words: "waiting for you", "N working" or "idle". The current paddock opens as a tree with its branch, its ⋯ menu, its agents and the panels each one opened. [Your first paddock](/docs/getting-started/first-paddock) shows what to do with it.
+- At the foot: **Needs you (n)** (only when something waits for you: a sandbox card, a leash request, an app card), **Usage n%** (the highest quota window of your agents' plans) and **Preferences** (⌘,). If the service cannot be reached, a red **Disconnected** line appears there, and the app keeps trying.
+- Floating over the canvas, top right: the command field, zoom, **Fit** and a minimap switch (off by default).
+
+### ⌘K
+
+⌘K opens the command palette. Type a few letters and press Return. It runs the same actions as the buttons: **New terminal**, **Open panel…**, **New paddock…**, **Go to the Pasture**, **Go to paddock <name>**, **Fit to screen**, **Agent usage**, **Preferences…**, and the things that no longer have an icon of their own: **Herds…**, **Lots…**, **Factory…**, **Memory**, **Loops…**, **Work**, **Feature tour** and **Diagnostics**. The menu bar has the same thing as **Commands…**.
+
+### The first-use card
+
+When the current paddock (or the Pasture) has no terminal, the canvas shows a card, **Start with an agent**: "An agent is an AI working in a terminal. A paddock is an isolated copy of your project, so agents don't step on each other." It has **＋ New agent** and **Use a ready-made herd**, and it goes away with the first terminal. On the very first launch you also get a one-time notice, **Sandboxed terminals**, about the open sandbox mode; see [Sandbox](/docs/features/sandbox).
+
+### Preferences is a sheet
+
+⌘, (or **Preferences** in the sidebar, or ⌘K) opens Preferences as a sheet over the window. The canvas stays mounted underneath, so nothing is redrawn or reconnected. A search field filters the pages, in either language. The pages are grouped:
+
+| Group | Pages |
+|---|---|
+| Interface | Appearance, Terminal and fonts, Updates, Diagnostics |
+| Agents | Design and sandbox, Loops, Memory, Plug-ins |
+| Devices | Phone, Android |
+
+The feature tour ("What Collie does") is under Appearance, and in ⌘K as **Feature tour**.
+
+## Language
+
+Collie speaks Portuguese and English. In **Preferences › Appearance › Language** choose **System**, **Português** or **English**. **System** means Portuguese when your Mac's first preferred language is any Portuguese, English otherwise.
+
+The choice covers the app, the `collie` command and the text Collie sends to your agents (the orientation, memory lines, curator prompts, the work assistant). The app reads its language only at launch, so a choice that resolves to another language than the one running shows "The language changes after Collie restarts." with **Restart now** and **Later**; going back to the running language needs no restart.
+
+Terminals that are already open keep the language they started with. Every new terminal gets `COLLIE_LANG` (`pt` or `en`) in its environment, and `collie` reads it first, because the sandbox hides the preferences file from the terminal. To run one command in the other language:
+
+```sh
+COLLIE_LANG=en collie memory stats
+```
+
+Without `COLLIE_LANG` (outside a Collie terminal), the CLI reads the saved setting, then the system language.
+
 ## What gets installed where
 
 | What | Where |

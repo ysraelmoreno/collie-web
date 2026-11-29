@@ -36,6 +36,62 @@ body: A folha de consentimento diz direto — o `collied` mantém seus terminais
 
 Se você clicar **Sair** nessa folha, nada é instalado e o app fecha.
 
+## A janela
+
+O Collie é uma janela só: uma **barra lateral** à esquerda (240 pt de largura) e o canvas ao lado. Não há outra disposição de painéis para escolher. ⌘\ recolhe a barra lateral para ícones (56 pt) e traz de volta.
+
+```text
+ ┌ lateral ─────────┬─ canvas ─────────────────────────────┐
+ │ ＋ Novo agente    │  [abas]              ⌘K  − 100% +  Ajustar │
+ │ Cercados       ＋ │                                        │
+ │  ▸ checkout       │        nós, guias, painéis             │
+ │  ● api  2 trabalhando                                      │
+ │ ─────────────────│                                        │
+ │ Precisa de você (1)                                        │
+ │ Uso 38%           │                                        │
+ │ Preferências  ⌘, │                                        │
+ └───────────────────┴────────────────────────────────────────┘
+```
+
+- **＋ Novo agente** é um menu: **Terminal simples**, **Painel…** e **A partir de rebanho…**.
+- **Cercados** lista o Pasto (enquanto tiver algo dentro) e cada cercado pelo nome, com o estado em palavras: "espera você", "N trabalhando" ou "parado". O cercado atual abre como uma árvore, com a branch, o menu ⋯, os agentes e os painéis que cada um abriu. O [primeiro cercado](/pt/docs/getting-started/first-paddock) mostra o que fazer com ele.
+- No rodapé: **Precisa de você (n)** (só quando algo espera por você: um cartão de sandbox, um pedido de guia, um cartão de app), **Uso n%** (a maior janela de cota dos planos dos seus agentes) e **Preferências** (⌘,). Se o serviço não responde, uma linha vermelha **Desconectado** aparece ali, e o app continua tentando.
+- Flutuando sobre o canvas, no canto superior direito: o campo de comandos, o zoom, **Ajustar** e a chave do minimapa (desligada por padrão).
+
+### ⌘K
+
+⌘K abre a paleta de comandos. Digite algumas letras e aperte Return. Ela roda as mesmas ações dos botões: **Novo terminal**, **Abrir painel…**, **Novo cercado…**, **Ir para o Pasto**, **Ir para o cercado <nome>**, **Ajustar à tela**, **Uso dos agentes**, **Preferências…** e o que não tem mais ícone próprio: **Rebanhos…**, **Lotes…**, **Fábrica…**, **Memória**, **Laços…**, **Trabalho**, **Tour das funções** e **Diagnóstico**. O menu da barra tem o mesmo em **Comandos…**.
+
+### O cartão de primeiro uso
+
+Quando o cercado atual (ou o Pasto) não tem nenhum terminal, o canvas mostra um cartão, **Comece com um agente**: "Um agente é uma IA trabalhando num terminal. Um cercado é uma cópia isolada do seu projeto, para agentes não pisarem um no outro." Ele traz **＋ Novo agente** e **Usar um rebanho pronto**, e some com o primeiro terminal. No primeiríssimo uso você também recebe um aviso único, **Terminais com sandbox**, sobre o modo aberto do sandbox; veja [Sandbox](/pt/docs/features/sandbox).
+
+### Preferências é uma folha
+
+⌘, (ou **Preferências** na barra lateral, ou ⌘K) abre as Preferências como uma folha sobre a janela. O canvas continua montado por baixo, então nada é redesenhado nem reconectado. Um campo de busca filtra as páginas, em qualquer dos dois idiomas. As páginas são agrupadas:
+
+| Grupo | Páginas |
+|---|---|
+| Interface | Aparência, Terminal e fontes, Atualizações, Diagnóstico |
+| Agentes | Desenho e sandbox, Laços, Memória, Plug-ins |
+| Dispositivos | Celular, Android |
+
+O tour das funções ("O que o Collie faz") fica em Aparência, e no ⌘K como **Tour das funções**.
+
+## Idioma
+
+O Collie fala português e inglês. Em **Preferências › Aparência › Idioma** escolha **Sistema**, **Português** ou **English**. **Sistema** quer dizer português quando o primeiro idioma preferido do seu Mac é qualquer português, e inglês nos outros casos.
+
+A escolha vale para o app, para o comando `collie` e para o texto que o Collie manda aos seus agentes (a orientação, as linhas de memória, os prompts do curador, o assistente de trabalho). O app lê o idioma só ao abrir, então uma escolha que resolve para outro idioma que o em uso mostra "O idioma muda depois de reiniciar o Collie." com **Reiniciar agora** e **Depois**; voltar ao idioma em uso não pede reinício.
+
+Terminais já abertos mantêm o idioma com que começaram. Todo terminal novo recebe `COLLIE_LANG` (`pt` ou `en`) no ambiente, e o `collie` lê essa variável primeiro, porque o sandbox esconde do terminal o arquivo de preferências. Para rodar um comando no outro idioma:
+
+```sh
+COLLIE_LANG=en collie memory stats
+```
+
+Sem `COLLIE_LANG` (fora de um terminal do Collie), a CLI lê a escolha salva e depois o idioma do sistema.
+
 ## O que fica onde
 
 | O quê | Onde |

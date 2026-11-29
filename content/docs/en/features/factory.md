@@ -1,8 +1,6 @@
 ---
 title: "Factory"
-description: "A project profile, a doctor that scores it, review by personas and an auto-land that merges locally, never pushes."
-status: preview
-since: 0.2.0
+description: "A project profile, a doctor that scores it, runtime scenarios, baits, review by personas and an auto-land that merges locally, never pushes."
 ---
 
 The factory is a set of layers on top of the [loop](/docs/features/loop) that let a work go from PRD to a merged
@@ -14,9 +12,9 @@ Use it on a project where the loop already works and you trust the checks. Every
 the loop with its own reason and calls you. For the pitch, see [/features/factory](/features/factory).
 
 ```callout
-kind: status
-title: Preview since 0.2.0
-body: "The auto-land was validated end to end in a throwaway repository (scenarios S1 to S10). Nothing here pushes, opens a PR or tags: a land is a local `--no-ff` merge into the base."
+kind: note
+title: Local only
+body: "Nothing here pushes, opens a PR or tags: the loop's auto-land is a local `--no-ff` merge into the base, and what leaves your computer stays your decision. A [bay](/docs/features/bays) lands by its own rule, also local."
 ```
 
 ## How it connects
@@ -35,7 +33,7 @@ summary.
 |---|---|
 | `static` | Lint, architecture and ratchets (`factory.static.ratchets`). |
 | `judge` | The gate: whether it runs tests, and where the CI runs it. |
-| `verification` | Runtime scenarios (`factory.verification.scenarios`). |
+| `verification` | Runtime scenarios (`factory.verification.scenarios`) that `collie factory verify` ran and passed. |
 | `review` | Personas and threshold (`factory.review`). |
 | `prose` | Memory pitfalls named to become checks (`factory.prose.traps`). |
 | `guardrails` | Budget, tries, destructive commands, land, daily cap. |
@@ -131,8 +129,11 @@ else `scripts/ci/run-tests.sh`, 1800 s), a clean tree, an unmoved base, nobody e
 merge.
 
 Each failure has its own `stopReason`: `landGateRed`, `landReviewVeto`, `landAcceptRed`, `landCiRed`, `landDirty`,
-`landBaseMoved`, `landConflict`, `landNotFactory`, `landDailyCap`, `landNothing`. When it stops without landing, the
+`landBaseMoved`, `landConflict`, `landNotFactory`, `landDailyCap`, `landNothing`, `landTasksNotDone` and, before the next work of a chain, `landDoctorRegressed` (the doctor no longer gives `static` and `judge` at least 1). When it stops without landing, the
 attempt's commits become a patch in `work-loops/<work>/discarded/` (recover with `git am`) and their tasks reopen.
+
+`--auto-land` and `--queue` are refused in a [bay](/docs/features/bays#loop-in-a-bay): a bay lands by `collie bay land` and
+your click, not by the loop.
 
 ### Queue and caps
 
@@ -144,9 +145,74 @@ Every `--auto-land` execution ends with a markdown summary written once in the d
 (`work-loops/<work>/autoland/…md`, mode 0444): times, `stopReason`, base before and after, who approved and who vetoed,
 and the line to revert, as text.
 
-## Bait and ratchet
+## Verification scenarios
 
-`collie factory bait list|report` reads a catalog of known-bad changes and the capture rate per layer and persona.
+A scenario is a project command that exercises an area at runtime (brings the service up, opens the screen, runs the
+flow) and exits 0 when the behavior holds. The doctor's `verification` layer counts it only after it ran, with that
+command, and passed.
+
+```json collie-work.json
+{
+  "factory": {
+    "version": 1,
+    "verification": {
+      "scenarios": [
+        { "area": "web", "command": "bash scripts/verify-web.sh", "timeout": 300 }
+      ]
+    }
+  }
+}
+```
+
+`timeout` is from 1 to 600 s (default 120); a profile holds up to 100 scenarios.
+
+```steps
+items:
+  - title: Run them
+    command: collie factory verify --area web
+    result: "Each scenario runs once, in the daemon, under the calling terminal's sandbox, bounded by its timeout; a timeout is recorded as exit 124."
+  - title: Read the record
+    command: collie factory doctor
+    result: "Layer `verification`: 3 when all pass (2 if a UI area has no scenario), at most 1 after a failure, at most 2 while one has never run or its command changed after the last run."
+```
+
+`collie factory verify` exits 1 when a scenario failed. The CLI writes the results to
+`.collie/factory/verification-results.json` in your process (the daemon never writes it); a run replaces the previous
+one of the same area and command. Without `--area` it runs them all; the timeouts of the chosen scenarios must add up to
+under 3540 s, or nothing runs: split by `--area`. Run it from a sandboxed terminal: without a sandbox profile it is
+refused before anything runs.
+
+## Baits and ratchets
+
+A **bait** is a known defect planted on purpose to check that the factory catches it. The catalog is
+`docs/fabrica/iscas/catalogo.json` of the project (each bait has an `id`, a `stack`, the `layer` that should catch it, a
+patch and what to `expect`: `check-fail`, `veto` or `guard`). The `factory-init` skill copies the app's catalog into your
+project when you ask for baits.
+
+```steps
+items:
+  - title: List the catalog
+    command: collie factory bait list
+    result: Id, stack, layer that should catch it and expected outcome. Read only.
+  - title: Plant one (owner)
+    command: collie factory bait run <id> --timeout 900
+    result: "Runs in a disposable clone of what is committed, outside a Collie terminal: the gate of `collie-work.json` on the patched copy."
+  - title: Read the rate
+    command: collie factory bait report
+    result: Capture rate per layer and per persona, the baits that got past and what they cost.
+```
+
+`bait run` proves only the **mechanical judge**, the project's `gate`. It clones the committed project (never your
+working tree; from a linked worktree it needs the repository's adopted harness base) into a folder it always removes,
+reads the gate from the clone **before** applying the patch (a bait cannot choose its own judge), and runs the gate
+first on the clean copy: if that already fails, the answer is "inconclusive" and nothing is recorded. Then it applies the
+patch and runs the gate again, offline, in the strict sandbox, for at most `--timeout` seconds (1 to 1800, default 900).
+A failing gate, or one that hangs past the timeout, is a bait **caught** (exit 0). A gate that passes is a bait that got
+past (exit 1): strengthen that layer. A bait whose `expect` is `veto` or `guard` needs an agent, so it answers `pending`
+(exit 2) and records nothing: run those with the `factory-bait` skill. An agent never runs `bait run`; only you do, and the
+CLI writes the result to `.collie/factory/bait-results.json`. A bait that got past a layer takes 1 off that layer in the
+doctor.
+
 `collie factory ratchet check|update|raise <name>` runs a measure whose baseline only goes down; `raise` needs a
 `--reason`.
 

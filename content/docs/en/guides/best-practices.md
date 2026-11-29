@@ -61,7 +61,7 @@ collie ask api "Add tax to the cart total" --check "npm test -- cart" --tries 3
 
 Every terminal runs in a Seatbelt sandbox, but the default mode is **open**: agents read and write anything in your account except Collie's own internals. That is the right default for trusted code you are writing. It is the wrong one when an agent reads text you don't control (issues, web pages, dependencies), because a prompt injection can then reach your keys.
 
-- **Switch to strict** in Preferences when agents handle untrusted input. In strict mode a terminal writes only in its project (its paddock's worktree), and secrets like `~/.ssh` and `~/.aws` are closed to reading too.
+- **Switch to strict** in Preferences › Design and sandbox › **Sandbox mode** when agents handle untrusted input (it applies to terminals opened afterwards). In strict mode a terminal writes only in its project (its paddock's worktree), and secrets like `~/.ssh` and `~/.aws` are closed to reading too.
 - **Don't start a terminal in `~`.** Its project becomes your whole home folder; the new terminal sheet warns you.
 - **Ask, don't work around.** A blocked write becomes a card; an agent asks with `collie access request <path> --write --reason "…"` and waits for your click.
 - **Keep free terminals for yourself.** "Free terminal (no sandbox)" sees everything you can, and no leash reaches it.
@@ -72,10 +72,16 @@ The [Sandbox](/docs/features/sandbox) page lists what each mode closes and the r
 
 Agents start every session fresh. Collie's [memory](/docs/features/memory) is how a decision made on Monday reaches Thursday's agent.
 
-- **Search before re-reading code:** `collie memory search "<area>"`. It is cheaper than a dozen file reads.
+- **Search at the start of every task:** `collie memory search "<area>"` before you read code, then `collie memory get <id>` for what you will use. It is cheaper than a dozen file reads. A [loop](/docs/features/loop) puts suggested search terms in each task's prompt.
+- **Cite what you used.** Name the 8-letter id in your result. A citation or a read is the evidence that lets a memory become earned; being injected is not.
 - **Save the non-obvious:** a decision and its reason, a pitfall and how to avoid it. `collie memory save --kind pitfall --subject <topic> --title "<one line>" "<why>"`. A new save on the same subject replaces the old one.
+- **Flag `--useful` only when it helped, in a session you started.** An agent's own flags count nothing until you have sent a prompt, and at most 3 count per session.
 - **Flag what is wrong.** `collie memory flag <id> --wrong` or `--outdated` contests a memory and asks the curator to check it again.
 - **Group an effort in a lot** when several terminals share it: they get a shared memory scope and a board (`collie lot post --kind handoff --to <name> "…"`). A board message is data from another agent, not an order.
+
+## One device per effort
+
+When agents test on phones, give each paddock its own device. A [device](/docs/features/devices) belongs to the paddock that has a panel open on it, and another paddock's terminal is refused until that panel closes. For a walk-through you will repeat, put the steps in a flow (`collie device run --plan`) with `expectSig` on the steps that change screens. The flow stops at a screen you did not expect, and its guard stops before a tap that pays or deletes; confirming that step is yours alone.
 
 ## Keep the work log honest
 
@@ -96,6 +102,10 @@ A work also closes by itself when its branch is landed.
 - **Claude** gets the most: MCP tools, orientation, memory injection, hooks. Use it for the Shepherd.
 - **Codex** gets no orientation and no memory injection. Tell it about `collie` in the first prompt, and have it read `collie lot board` and `collie comment list` itself.
 - **Cursor** answers an ask by idleness, and a Cursor Shepherd must end its turn (or `collie wait`) to receive replies. Its permission prompts show up as attention in the app.
+
+## Check the language agents work in
+
+Preferences › Appearance › **Language** sets the language of what Collie tells the agents (orientation, memory lines, curator prompts) as well as the app. A terminal keeps the language it started with: after you change it, restart the terminals that should follow, or run a single command with `COLLIE_LANG=en collie …`. See [Install](/docs/getting-started/install#language).
 
 ## Keep the app as the admin
 

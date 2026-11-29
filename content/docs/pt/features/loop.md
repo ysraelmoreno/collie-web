@@ -17,7 +17,7 @@ O laço fica em cima do [registro de trabalho](/pt/docs/features/work-log): roda
 grava nele o estado, as notas e o diário. Precisa de um [cercado](/pt/docs/concepts/paddocks-and-worktrees), porque cada
 tentativa volta a worktree do cercado ao commit inicial, e roda cada agente e cada check sob o
 [sandbox](/pt/docs/features/sandbox) estrito do cercado. Com `--parallel` usa worktrees temporárias, o mesmo mecanismo
-dos [fields](/pt/docs/features/fields). A [fábrica](/pt/docs/features/factory) acrescenta parecer, perfil e auto-land.
+dos [fields](/pt/docs/features/fields), e uma [baia](/pt/docs/features/bays) tem laço próprio. A [fábrica](/pt/docs/features/factory) acrescenta parecer, perfil e auto-land.
 
 ## Começar um laço
 
@@ -78,8 +78,8 @@ items:
 ```
 
 São tetos duros. Não há limite de custo em tokens. O `work run` também recusa quando falta check em alguma tarefa,
-quando o cercado já tem um laço, quando outro agente do cercado está trabalhando ou quando há arquivo rastreado
-modificado.
+quando o cercado (ou a baia, veja abaixo) já tem um laço, quando outro agente dessa worktree está trabalhando ou quando
+há arquivo rastreado modificado.
 
 ## Flags úteis
 
@@ -90,7 +90,7 @@ modificado.
 | `--parallel <n>` | Até 4 tarefas ao mesmo tempo, cada uma numa faixa; só tarefas com `--scope` sem sobreposição. |
 | `--escalate agente:modelo,…` | A tentativa `n` usa a entrada `min(n, k)`: barato primeiro, mais forte depois de falhas. |
 | `--notify task\|end` | `end` (padrão) avisa o Pastor só de tarefa adiada, parada e fim. |
-| `--review` | Parecer por personas em cada tentativa (prévia, veja [fábrica](/pt/docs/features/factory)). |
+| `--review` | Parecer por personas em cada tentativa (veja [fábrica](/pt/docs/features/factory)). |
 
 Por tarefa, o `collie work task add` aceita `--scope`, `--needs`, `--evidence "<glob>"`, `--accept`, `--green-ok`,
 `--agent` e `--model`. A lista completa está na [referência da CLI](/pt/docs/reference/cli).
@@ -107,6 +107,24 @@ kind: warning
 title: O escopo decide quem roda junto, não o que o agente toca
 body: "Uma tarefa sem `--scope` é exclusiva e roda sozinha. Tarefas que mexem no mesmo arquivo (`Package.swift`, um índice) conflitam na integração. Uma faixa nova não tem cache de build: cada tentativa paga a compilação a frio."
 ```
+
+## Numa baia
+
+Um Pastor que está numa [baia](/pt/docs/features/bays) roda `collie work run` na **worktree da baia**, sob o sandbox estrito
+da própria baia, fechado para o cercado e para as outras baias. O contexto de um laço é a baia dele, ou o cercado quando
+não há, então o laço do cercado e um por baia rodam lado a lado. Cada contexto tem um laço por vez.
+
+O laço de uma baia é mais simples que o do cercado:
+
+- `--parallel` acima de 1 é recusado: uma tarefa por vez por baia. Abra outra baia para outra feature.
+- `--auto-land` e `--queue` são recusados. Uma baia não aterrissa pelo laço; aterrissa por `collie bay land` e pelo seu clique
+  (veja [aterrissar uma baia](/pt/docs/features/bays#aterrissar-uma-baia)).
+- O trabalho precisa ser da baia: um trabalho iniciado fora dela nunca roda ali. Feche-o e rode `collie work start` de novo
+  de onde o laço vai rodar.
+- Uma baia descartada, ou cuja worktree sumiu, não roda laço.
+
+Os checks de todo laço e os pre-checks de todo landing dividem os slots de check da máquina: `bays.maxChecks` no
+`collie-work.json`, de 1 a 8, padrão 1. O valor do cartão de um laço aprovado vale daí em diante.
 
 ## Acompanhar e parar
 

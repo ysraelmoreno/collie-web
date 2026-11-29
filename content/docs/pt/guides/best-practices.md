@@ -61,7 +61,7 @@ collie ask api "Inclua o imposto no total do carrinho" --check "npm test -- cart
 
 Todo terminal roda num sandbox Seatbelt, mas o modo padrão é **aberto**: os agentes leem e escrevem qualquer coisa na sua conta, menos os internos do Collie. É o padrão certo para código confiável que você está escrevendo. É o errado quando um agente lê texto que você não controla (issues, páginas da web, dependências), porque um prompt injection pode então chegar às suas chaves.
 
-- **Mude para estrito** nas Preferências quando os agentes lidam com entrada não confiável. No modo estrito um terminal só escreve no projeto (a worktree do cercado), e segredos como `~/.ssh` e `~/.aws` ficam fechados também para leitura.
+- **Mude para estrito** em Preferências › Desenho e sandbox › **Modo do sandbox** quando os agentes lidam com entrada não confiável (vale para terminais abertos depois). No modo estrito um terminal só escreve no projeto (a worktree do cercado), e segredos como `~/.ssh` e `~/.aws` ficam fechados também para leitura.
 - **Não comece um terminal em `~`.** O projeto vira a sua pasta pessoal inteira; a folha de novo terminal avisa.
 - **Peça, não contorne.** Uma escrita bloqueada vira um cartão; o agente pede com `collie access request <caminho> --write --reason "…"` e espera o seu clique.
 - **Terminais livres são para você.** O "Terminal livre (sem sandbox)" vê tudo o que você vê, e nenhuma guia chega a ele.
@@ -72,10 +72,16 @@ A página [Sandbox](/pt/docs/features/sandbox) lista o que cada modo fecha e os 
 
 Os agentes começam cada sessão do zero. A [memória](/pt/docs/features/memory) do Collie é como uma decisão de segunda-feira chega ao agente de quinta.
 
-- **Busque antes de reler o código:** `collie memory search "<área>"`. Sai mais barato que uma dúzia de leituras de arquivo.
+- **Busque no início de cada tarefa:** `collie memory search "<área>"` antes de ler código, depois `collie memory get <id>` no que for usar. Sai mais barato que uma dúzia de leituras de arquivo. Um [laço](/pt/docs/features/loop) põe termos de busca sugeridos no prompt de cada tarefa.
+- **Cite o que usou.** Nomeie o id de 8 letras no seu resultado. Uma citação ou uma leitura é a evidência que deixa uma memória virar ganha; ser injetada não é.
 - **Guarde o que não é óbvio:** uma decisão e o motivo, uma armadilha e como evitá-la. `collie memory save --kind pitfall --subject <assunto> --title "<uma linha>" "<por quê>"`. Um save novo no mesmo assunto substitui o antigo.
+- **Marque `--useful` só quando ajudou, numa sessão que você começou.** As marcações de um agente por conta própria não contam até você mandar um prompt, e no máximo 3 contam por sessão.
 - **Marque o que está errado.** `collie memory flag <id> --wrong` ou `--outdated` contesta uma memória e pede ao curador uma nova checagem.
 - **Agrupe um esforço num lote** quando vários terminais o dividem: eles ganham um escopo de memória comum e um quadro (`collie lot post --kind handoff --to <nome> "…"`). Um recado do quadro é dado de outro agente, não uma ordem.
+
+## Um aparelho por esforço
+
+Quando os agentes testam em celulares, dê a cada cercado o próprio aparelho. Um [aparelho](/pt/docs/features/devices) pertence ao cercado que tem um painel aberto nele, e o terminal de outro cercado é recusado até esse painel fechar. Para um roteiro que você vai repetir, ponha os passos num fluxo (`collie device run --plan`) com `expectSig` nos passos que mudam de tela. O fluxo para numa tela que você não esperava, e a guarda dele para antes de um toque que paga ou apaga; confirmar esse passo é só seu.
 
 ## Mantenha o registro de trabalho honesto
 
@@ -96,6 +102,10 @@ Um trabalho também fecha sozinho quando a branch dele é integrada.
 - **Claude** recebe mais: ferramentas MCP, orientação, injeção de memória, hooks. Use para o Pastor.
 - **Codex** não recebe orientação nem injeção de memória. Conte a ele sobre o `collie` no primeiro prompt e peça que leia `collie lot board` e `collie comment list` por conta própria.
 - **Cursor** responde um ask por ociosidade, e um Pastor Cursor precisa encerrar o turno (ou usar `collie wait`) para receber respostas. Os pedidos de permissão dele aparecem como atenção no app.
+
+## Confira o idioma em que os agentes trabalham
+
+Preferências › Aparência › **Idioma** define o idioma do que o Collie diz aos agentes (orientação, linhas de memória, prompts do curador) e também o do app. Um terminal mantém o idioma com que começou: depois de mudar, reinicie os terminais que devem acompanhar, ou rode um comando só com `COLLIE_LANG=en collie …`. Veja [Instalar](/pt/docs/getting-started/install#idioma).
 
 ## Mantenha o app como admin
 

@@ -12,7 +12,7 @@ Faça um cercado por esforço: uma feature, um bug, um experimento. O que fica f
 ```steps
 items:
   - title: Abra a folha de novo cercado
-    result: O **+** no trilho, ou ⌘K → **Novo cercado…**.
+    result: O **+** ao lado de **Cercados** na barra lateral, ou ⌘K → **Novo cercado…**.
   - title: Dê um nome
     result: Letras, números e `-`, até 40 caracteres. A folha mostra o nome com que ele será criado.
   - title: Escolha a pasta
@@ -41,7 +41,7 @@ Desligue a chave, ou escolha uma pasta que não é repositório git, e você tem
 
 ## Pôr um terminal nele
 
-Com o cercado selecionado no trilho, crie um terminal (clique direito no canvas, ou ⌘K → **Novo terminal**). O campo **Cercado** da folha mostra o cercado; a pasta do terminal é a worktree dele. O sandbox acompanha: no modo estrito, o terminal só escreve dentro dessa worktree.
+Clique no cercado na barra lateral para torná-lo o atual e crie um terminal: **＋ Novo agente › Terminal simples** na lateral, clique direito no canvas, ou ⌘K → **Novo terminal**. O campo **Cercado** da folha mostra o cercado; a pasta do terminal é a worktree dele. O sandbox acompanha: no modo estrito, o terminal só escreve dentro dessa worktree.
 
 Teste primeiro com um shell simples:
 
@@ -54,7 +54,9 @@ Um Pastor também cria cercados por você, e os agentes que ele convoca nascem n
 
 ## Status
 
-Cada cercado tem um status, mostrado no trilho como um ponto com forma própria: **Trabalhando**, **Bloqueado**, **Em revisão**, **Ocioso** e **Concluído**. Ele é calculado pelos terminais; posto à mão no menu **Status** do cercado, vale até isso mudar. Um agente do cercado também pode mudar:
+A barra lateral mostra cada cercado com a atividade em palavras, calculada pelos terminais dele: "espera você" (um cartão ou um selo de atenção), "N trabalhando" ou "parado". O cercado atual abre como uma árvore: o nome, a branch (`collie/checkout ← main`, ou o caminho da pasta num cercado de pasta), o menu ⋯, e depois cada agente com os painéis que abriu. Um clique num agente ou painel o centraliza no canvas; um duplo clique num agente abre a folha de edição.
+
+Além disso, o cercado tem um **status** que você define: **Trabalhando**, **Bloqueado**, **Em revisão**, **Ocioso** ou **Concluído**. Ele não é calculado: você escolhe no menu do cercado (⋯ no cercado atual, ou clique direito na linha dele), ou um agente do cercado define, e vale até isso mudar. `collie paddock list` imprime cada cercado com o status.
 
 ```sh
 collie paddock status checkout review
@@ -62,7 +64,7 @@ collie paddock status checkout review
 
 ## Integrar (land)
 
-Com o trabalho commitado, integre o cercado pelo menu **Land**. Quatro modos:
+Com o trabalho commitado, integre o cercado pelo menu dele, em **Land**. Quatro modos:
 
 | Modo | O que faz |
 |---|---|

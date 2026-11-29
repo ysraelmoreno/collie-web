@@ -16,7 +16,7 @@ The loop sits on top of the [work log](/docs/features/work-log): it runs the tas
 it writes its state, notes and journal back into that work. It needs a [paddock](/docs/concepts/paddocks-and-worktrees),
 because each attempt resets the paddock's worktree, and it runs every agent and check under the paddock's strict
 [sandbox](/docs/features/sandbox). With `--parallel` it uses temporary worktrees, the same mechanism as
-[fields](/docs/features/fields). The [factory](/docs/features/factory) adds review, a profile and the auto-land on top.
+[fields](/docs/features/fields), and a [bay](/docs/features/bays) has a loop of its own. The [factory](/docs/features/factory) adds review, a profile and the auto-land on top.
 
 ## Start a loop
 
@@ -76,7 +76,8 @@ items:
 ```
 
 These are hard ceilings. There is no token cost limit. `work run` also refuses when a task has no check, when the
-paddock already has a loop, when another agent of the paddock is working, or when a tracked file is modified.
+the paddock (or the bay, see below) already has a loop, when another agent of that worktree is working, or when a tracked file is
+modified.
 
 ## Useful flags
 
@@ -87,7 +88,7 @@ paddock already has a loop, when another agent of the paddock is working, or whe
 | `--parallel <n>` | Up to 4 tasks at once, each in a lane; only tasks with non-overlapping `--scope`. |
 | `--escalate agent:model,…` | Attempt `n` uses entry `min(n, k)`: cheap first, stronger after failures. |
 | `--notify task\|end` | `end` (default) tells the Shepherd only of a deferred task, a stop and the end. |
-| `--review` | Opinion by personas on each attempt (preview, see [factory](/docs/features/factory)). |
+| `--review` | Opinion by personas on each attempt (see [factory](/docs/features/factory)). |
 
 Per task, `collie work task add` takes `--scope`, `--needs`, `--evidence "<glob>"`, `--accept`, `--green-ok`, `--agent`
 and `--model`. The full list is in the [CLI reference](/docs/reference/cli).
@@ -104,6 +105,24 @@ kind: warning
 title: Scope decides who runs together, not what the agent touches
 body: "A task without `--scope` is exclusive and runs alone. Tasks that all touch the same file (`Package.swift`, an index) conflict at integration. A new lane has no build cache: every attempt pays a cold build."
 ```
+
+## In a bay
+
+A Shepherd that stands in a [bay](/docs/features/bays) runs `collie work run` in the **bay's worktree**, under the bay's own
+strict sandbox, closed to the paddock and the other bays. The context of a loop is its bay, or the paddock when there is
+none, so the paddock's loop and one loop per bay run side by side. Each context has one loop at a time.
+
+A bay's loop is plainer than the paddock's:
+
+- `--parallel` above 1 is refused: one task at a time per bay. Open another bay for another feature.
+- `--auto-land` and `--queue` are refused. A bay does not land by the loop; it lands by `collie bay land` and your click
+  (see [land a bay](/docs/features/bays#land-a-bay)).
+- The work must belong to the bay: a work started outside it never runs there. Close it and `collie work start` again
+  from where the loop will run.
+- A discarded bay, or one whose worktree is gone, runs no loop.
+
+The checks of every loop and the pre-checks of every landing share the machine's check slots: `bays.maxChecks` in
+`collie-work.json`, from 1 to 8, default 1. The value on an approved loop's card is the limit from then on.
 
 ## Watch and stop
 

@@ -1,6 +1,6 @@
 ---
 title: "Ganchos dos agentes"
-description: "O que o Collie grava para cada terminal Claude, Cursor e Codex, e o que o agente manda de volta."
+description: "O que o Collie grava para cada terminal Claude, Cursor e Codex, os ganchos que aplicam a harness e o que o agente manda de volta."
 ---
 
 Um agente no Collie é a mesma CLI que você roda em qualquer terminal: `claude`, `cursor-agent` ou `codex`. O Collie não a modifica. Ele a inicia com algumas flags a mais, que apontam para arquivos que o daemon grava para aquele terminal: uma configuração com ganchos (hooks), uma configuração de MCP, uma pasta de plug-in. Os ganchos chamam `collie hook <nome>`, que avisa o [daemon](/pt/docs/internals/daemon-and-socket) e, em alguns eventos, devolve texto ao contexto do agente.
@@ -36,26 +36,62 @@ body: "Sem `--strict-mcp-config`, o Claude Code soma os servidores do `--mcp-con
 | Evento | Comando | Timeout (s) | O que faz |
 |---|---|---|---|
 | `SessionStart` | `collie hook claude-session-start` | 5 | Devolve a orientação e o índice da memória. |
-| `UserPromptSubmit` | `collie hook claude-prompt` | 5 | Devolve memórias e recados relevantes a este prompt. |
+| `UserPromptSubmit` | `collie hook claude-prompt` | 12 | Devolve memórias e recados relevantes a este prompt, e o pré-check da harness. |
+| `PreToolUse` | `collie hook claude-pretool` | 5 ou 65 | Os guardrails da [harness](/pt/docs/features/harness): recusa ou soma contexto antes de uma chamada de ferramenta. |
 | `PostToolUse` | `collie hook claude-tool` | 8 | Alimenta o registro de trabalho; manda os arquivos escritos aos plug-ins. |
-| `Stop` | `collie hook claude-stop` | 12 | Encerra o turno do `ask`; pode bloquear com o motivo de um plug-in. |
+| `Stop` | `collie hook claude-stop` | 610 | Encerra o turno do `ask`; pode bloquear com o resultado do `turnEnd` da harness ou o motivo de um plug-in. |
 | `SubagentStop` | `collie hook claude-subagent-stop` | 5 | Fecha o job do subagente no registro de trabalho. |
 | `PreCompact` | `collie hook claude-precompact` | 5 | Captura a conversa até ali para o curador. |
 | `SessionEnd` | `collie hook claude-session-end` | 5 | A mesma captura; enfileira propostas de memória. |
 | `Notification` | `collie hook claude-notification` | 5 | Um diálogo de permissão vira aprovação pendente no app. |
 
-Nenhum tem matcher, então o `PostToolUse` dispara em toda chamada de ferramenta; o leitor do registro ignora as ferramentas que não conhece. A `statusLine` roda `collie hook claude-statusline`, que guarda os limites do plano e depois roda a sua própria `statusLine` do `~/.claude/settings.json` com a mesma entrada.
+Só o `PreToolUse` tem matcher, `Bash|Edit|Write|MultiEdit|NotebookEdit`, então o `PostToolUse` dispara em toda chamada de ferramenta; o leitor do registro ignora as ferramentas que não conhece. A `statusLine` roda `collie hook claude-statusline`, que guarda os limites do plano e depois roda a sua própria `statusLine` do `~/.claude/settings.json` com a mesma entrada.
 
 ## O que um gancho pode fazer
 
-Um gancho nunca falha e nunca atrasa o agente além do timeout. Erros vão para `~/Library/Logs/Collie/hooks.log`, uma linha com data cada, e o agente não vê nada. Um gancho precisa de `COLLIE_SOCKET`, `COLLIE_TERMINAL_ID` e `COLLIE_TOKEN`; sem eles, registra no log e não faz nada. Entradas acima de 64 KiB são descartadas com uma linha no log.
+Um gancho nunca falha e nunca atrasa o agente além do timeout. Erros vão para `~/Library/Logs/Collie/hooks.log`, uma linha com data cada, e o agente não vê nada. Um gancho precisa de `COLLIE_SOCKET`, `COLLIE_TERMINAL_ID` e `COLLIE_TOKEN`; sem eles, registra no log e não faz nada. Entradas acima de 64 KiB são descartadas com uma linha no log. O `PreToolUse` é a exceção ao "nunca falha": veja [Os ganchos da harness](#os-ganchos-da-harness).
 
-Só três ganchos devolvem algo:
+Só quatro ganchos devolvem algo:
 
 - **SessionStart e UserPromptSubmit** devolvem `additionalContext`: o texto que o agente lê.
-- **Stop** pode devolver uma decisão `block` (de um plug-in, ou o pedido de registrar o que aprendeu) ou uma `systemMessage` (o aviso de contexto grande).
+- **PreToolUse** devolve uma `permissionDecision` `deny` ou `ask`, ou `additionalContext`, vindos da harness.
+- **Stop** pode devolver uma decisão `block` (da harness, de um plug-in, ou o pedido de registrar o que aprendeu) ou uma `systemMessage` (o aviso de contexto grande, um aviso da harness).
 
 Os outros só avisam o daemon.
+
+## Os ganchos da harness
+
+As regras da [harness](/pt/docs/features/harness) do `collie-work.json` chegam a um agente por três portas, e todas perguntam ao daemon, que lê o arquivo commitado e a base do cercado. O gancho só leva a entrada ao socket (`guard.hook`); o daemon decide e responde `{kind, text?}`.
+
+| Porta | Gancho | O que faz |
+|---|---|---|
+| Claude | `PreToolUse`, `UserPromptSubmit`, `Stop` | Recusa uma chamada de ferramenta, injeta o pré-check, bloqueia um turno cujo `turnEnd` falhou. |
+| Cursor | `preToolUse`, `sessionStart` e o fim do turno por ociosidade | Recusa uma chamada de ferramenta, injeta o pré-check, digita o `turnEnd` que falhou como a próxima mensagem. |
+| git | `pre-commit`, `pre-push` | Roda o `commit` e exige o check do `requireBefore`. |
+
+O **`PreToolUse`** é iniciado com `--timeout` e `--fail-closed` quando há uma harness carregada no início. O timeout é 5 s, ou 65 s quando uma regra `deny` está em `ask` (o cartão espera 60 s). Com `--fail-closed`, um daemon que não responde a tempo, ou uma resposta de erro, é uma recusa ("a harness não respondeu em N s e há regra block nesta sessão: recusado"), ou um `ask` para o prompt do próprio agente quando uma regra pode perguntar. Sem harness no início, o gancho falha aberto como os outros. O timeout e o `--fail-closed` ficam fixos no início, a partir da harness então em vigor; as regras em si são lidas a cada chamada. Uma entrada acima de 1 MiB é cortada na ferramenta e no caminho e recusada, a não ser que o caminho sozinho decida.
+
+A resposta ao Claude é uma `permissionDecision` `deny` ou `ask` com o motivo, nunca um `allow` explícito, que pularia os seus próprios pedidos de permissão. As respostas são cortadas em 4 KB. Um veredito `ask` não abre cartão nesta versão, então é recusado.
+
+**Quais terminais.** Um terminal Claude, e um terminal Cursor pelos seus próprios eventos; Codex e shells comuns não têm. Terminais que um laço em andamento conduz (as tentativas e raias) passam tudo, porque o laço tem o seu portão; o Pastor, os trabalhadores convocados e os seus terminais, não. Cada sessão Claude guarda o estado na memória do daemon (bloqueios seguidos do `Stop`, o último estado do pré-check): depois de 3 bloqueios seguidos o próximo fim de turno passa com um aviso.
+
+### Hooks de git
+
+Para todo terminal do cercado, agente ou shell, o daemon grava uma pasta `sandbox/<id>/git-hooks` com um `pre-commit` e um `pre-push`, modo 0555, fora da worktree, e a entrega ao git por ambiente, nunca no `.git/config`:
+
+```sh
+GIT_CONFIG_COUNT=<n+1>
+GIT_CONFIG_KEY_<n>=core.hooksPath
+GIT_CONFIG_VALUE_<n>=<root>/sandbox/<id>/git-hooks
+```
+
+Ele acrescenta a uma lista que você já possa ter, e a última entrada vence. Os scripts têm duas linhas: `exec collie harness git <hook> --cwd "$PWD"` (mais o remoto e a URL no push). O daemon decide; um repositório que não é o projeto do terminal não é assunto dele (exit 0), e um daemon fora do ar dá um aviso e deixa passar. Depois de passar, o `collie` roda o hook do próprio repositório, do `core.hooksPath` dele ou de `<git dir>/hooks`, que o ambiente substituiu. Sem um `collie` executável a pasta não é definida. O `collie harness doctor` confere a pasta.
+
+O modo somente leitura só segura sob o sandbox do Collie, que nega a escrita; o mesmo usuário fora dele pode voltar o modo.
+
+### Cursor
+
+O `preToolUse` do Cursor roda o `cursor-pretool` depois do `cursor-tool`, com o mesmo `--timeout` e `--fail-closed`. As ferramentas são traduzidas para as do Claude (`Shell` vira `Bash`; `Write`, `Edit`, `StrReplace`, `Delete` e edições de notebook são uma escrita no caminho); uma ferramenta que não está na lista passa. Ele imprime `{"permission":"deny"|"ask","user_message":…}` e nada mais, então uma batida advisory e um lembrete do `edit` não chegam ao Cursor. O pré-check vai no `additional_context` do `sessionStart`, depois da memória, até 10 000 caracteres. Não há gancho de fim de turno: quando o daemon vê o turno parado com arquivos alterados, ou um arquivo protegido alterado, ele digita o acompanhamento, no máximo 3 por sessão.
 
 ## O que chega ao contexto
 
@@ -94,7 +130,7 @@ A pasta do plug-in tem:
 
 | Arquivo | Para quê |
 |---|---|
-| `hooks/hooks.json` | `sessionStart` → `collie hook cursor-session-start`; `preToolUse` e `postToolUse` → `collie hook cursor-tool`. |
+| `hooks/hooks.json` | `sessionStart` → `collie hook cursor-session-start`; `preToolUse` → `collie hook cursor-tool` e `collie hook cursor-pretool`; `postToolUse` → `collie hook cursor-tool`. |
 | `.mcp.json` | O servidor `collie`, com as variáveis de ambiente só pelo nome (`${env:COLLIE_TOKEN}`), nunca o valor. |
 | `commands/collie:loop.md` | O comando `/collie:loop`. |
 | `rules/collie-delegate.mdc` | Só para Pastores: uma regra sempre aplicada para passar o trabalho ao terminal convocado e esperar. |
@@ -103,7 +139,7 @@ O Cursor recebe a orientação no início da sessão, com a memória, até 9000 
 
 ## Terminais Codex
 
-O Codex não tem gancho de início de sessão nem de prompt: sem orientação, sem injeção de memória. Leia os recados do lote com `collie lot board` e os comentários com `collie comment list`. O servidor MCP `collie` vem desligado no Codex; com `COLLIE_CODEX_MCP=1` no ambiente do daemon, ele vai por `-c mcp_servers.collie.*`. Essa chave não foi verificada contra um `codex` instalado.
+O Codex não tem gancho de início de sessão, de prompt nem da harness: sem orientação, sem injeção de memória, sem harness. Os hooks de git valem para ele. Leia os recados do lote com `collie lot board` e os comentários com `collie comment list`. O servidor MCP `collie` vem desligado no Codex; com `COLLIE_CODEX_MCP=1` no ambiente do daemon, ele vai por `-c mcp_servers.collie.*`. Essa chave não foi verificada contra um `codex` instalado.
 
 ## Ganchos de plug-in
 
@@ -136,12 +172,14 @@ Um helper que falha, estoura o prazo ou responde JSON inválido é pulado. O Cur
 | `COLLIE_WORKSPACE_ID` | O workspace |
 | `COLLIE_SHEPHERD` | `1` para um Pastor (só muda a lista de ferramentas MCP; o daemon confere o papel por conta própria) |
 | `COLLIE_PADDOCK_NAME`, `COLLIE_PADDOCK_PATH`, `COLLIE_BRANCH_NAME` | Quando o terminal está num cercado |
+| `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_n`, `GIT_CONFIG_VALUE_n` | Mais uma entrada: `core.hooksPath` → a pasta de hooks de git do terminal |
 | `TERM_PROGRAM` | `Collie` |
 
 A base é o ambiente do seu shell interativo: o daemon roda `$SHELL -ilc` (timeout de 5 s, guardado por 10 min, refeito quando um rc file muda) para que o `node` do `nvm` e o seu `PATH` valham. `COLLIE_ENV_CAPTURE=1` fica definido durante essa captura, para o seu `.zshrc` pular trechos lentos. As chaves do Collie vencem, e o `collie` vem primeiro no `PATH`. O preset Shell não usa a captura.
 
 ## Veja também
 
+- [Harness](/pt/docs/features/harness): as regras que estes ganchos aplicam.
 - [Daemon e socket](/pt/docs/internals/daemon-and-socket): para onde os ganchos avisam.
 - [Registro de trabalho](/pt/docs/features/work-log): o que os ganchos de ferramenta e de subagente registram.
 - [Referência da CLI](/pt/docs/reference/cli): `collie hook` e os comandos que os agentes chamam.

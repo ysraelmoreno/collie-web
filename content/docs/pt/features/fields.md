@@ -1,8 +1,6 @@
 ---
 title: "Fields"
 description: "Cada agente na própria worktree dentro do cercado; um check que passa o integra."
-status: preview
-since: 0.3.0
 ---
 
 Um field dá a um agente convocado a própria worktree git dentro de um cercado. O agente trabalha e commita ali, no
@@ -10,7 +8,8 @@ próprio branch, sem tocar a árvore do cercado nem os arquivos de outro agente.
 por cercado: sozinho, quando um `ask --check` passa, ou quando o Pastor roda `collie field land`.
 
 Use fields quando um Pastor põe vários agentes no mesmo cercado ao mesmo tempo e você quer que cada um compile e commite
-sozinho. Para um agente por vez, o cercado basta. A apresentação está em [/pt/features/fields](/pt/features/fields).
+sozinho. Para um agente por vez, o cercado basta; para uma feature que dura, com agentes, laço e landing próprios, use uma
+[baia](/pt/docs/features/bays). A apresentação está em [/pt/features/fields](/pt/features/fields).
 
 ## Como se conecta
 
@@ -40,9 +39,9 @@ A orientação do agente diz: `Field "<nome>" (branch collie/field/<nome>): comm
 
 ### Recusas
 
-`--field` é recusado sem o sandbox de terminais, para shell, com `--paddock`, `--cwd` ou `--shepherd`, fora de um
+`--field` é recusado sem o sandbox de terminais, para shell, com `--bay`, `--paddock`, `--cwd` ou `--shepherd`, fora de um
 cercado git, com um laço em faixas (`work run --parallel` acima de 1) rodando no cercado, ou quando o cercado já tem
-`fields.max` fields vivos (a mensagem dá o número). O nome é o do agente: `a-z`, `0-9` e `-`, até 40 caracteres.
+`fields.max` fields vivos (a mensagem dá o número). O nome é o do agente: `a-z`, `0-9` e `-`, até 40 caracteres. `bay new` recusa um nome que um field do repositório já tem.
 
 ## Os estados
 
@@ -67,7 +66,8 @@ field fica `ready`. Com conflito ou portão quebrado, o merge é desfeito, o có
 (modo 0600) e o estado vira `conflict`.
 
 **`field drop <nome> [--keep-branch]`** dispensa o agente e tira a worktree. Sem `--keep-branch`, o código fica num patch
-e o branch é apagado.
+e o branch é apagado. Se o patch não pode ser feito (o git não conta os commits, ou o diff é grande demais), o drop é
+recusado e o branch e a worktree ficam: commits nunca são apagados sem estar salvos.
 
 **Dispensar o agente** (`collie dismiss`, "Encerrar ramo", a cascata) grava o que não foi commitado (rastreado e não
 rastreado, sem ignorados) em `<raiz>/fields/<nome>-wip.patch`, tira a worktree e **mantém o branch**. O Pastor recebe uma
@@ -96,6 +96,13 @@ liga nada.
 `field list`, `field land` e `field drop` são comandos da CLI para o Pastor que convocou o agente; não estão no MCP, e o
 app ainda não mostra fields. O Pastor aprende `summon --field` e `field list|land|drop` na orientação só quando cabe no
 limite dela.
+
+## Fields e baias
+
+Um field é a worktree curta de um terminal e volta por `field land`. Uma [baia](/pt/docs/features/bays) é uma longa, para
+vários agentes, com aba, laço e landing validado próprios; convoque nela com `--bay`, nunca com `--field`. As duas usam
+branches diferentes (`collie/field/<nome>` e `collie/bay/<nome>`) e pastas de patch diferentes (`<raiz>/fields` e
+`<raiz>/bays`).
 
 ## Armadilhas
 

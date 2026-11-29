@@ -23,7 +23,7 @@ Esta página segue um pedido do agente até o serviço e de volta, e mostra onde
 ```
 
 - **`collied`** roda pelo launchd, então continua vivo quando você fecha o app. Ele inicia os processos dos terminais, guarda a saída deles, mantém o workspace (terminais, guias, cercados, painéis) e roda o git, o curador da memória e o laço.
-- **O app** se conecta ao mesmo socket para mostrar e mudar tudo isso. Preferências, liberações do sandbox, instalação de plug-ins e land `pr` são admin, e o serviço só aceita admin vindo do próprio app assinado.
+- **O app** é uma janela só, com uma barra lateral ao lado do canvas (veja [Instalar](/pt/docs/getting-started/install#a-janela)). Ele se conecta ao mesmo socket para mostrar e mudar tudo isso. Preferências, liberações do sandbox, instalação de plug-ins e land `pr` são admin, e o serviço só aceita admin vindo do próprio app assinado.
 - **`collie`** é um cliente fino: transforma `collie ask api "…"` num pedido com a identidade do terminal e envia. Pelo MCP, o servidor `collie` de um terminal Claude envia os mesmos pedidos.
 
 ## Um pedido, de ponta a ponta
@@ -51,6 +51,21 @@ items:
 Todo comando segue esse formato. O que muda é a regra que o serviço aplica no passo 4: comandos de Pastor conferem a marca, comandos de cercado conferem quem criou o cercado, comandos de painel conferem se o painel é alcançável.
 
 Um comando que o serviço em execução ainda não conhece (app atualizado, serviço não reiniciado) responde "restart the service to use this".
+
+## O que um terminal recebe no ambiente
+
+Entre outras, o serviço define estas variáveis ao abrir um terminal, sobre o ambiente do seu shell:
+
+| Variável | Valor |
+|---|---|
+| `COLLIE_SOCKET` | o socket do serviço |
+| `COLLIE_TERMINAL_ID`, `COLLIE_TOKEN` | quem é o terminal, e a prova |
+| `COLLIE_TERMINAL_NAME`, `COLLIE_WORKSPACE_ID` | o nome e o workspace dele |
+| `COLLIE_PADDOCK_NAME`, `COLLIE_PADDOCK_PATH`, `COLLIE_BRANCH_NAME` | o cercado dele, quando tem um |
+| `COLLIE_SHEPHERD` | `1` num Pastor |
+| `COLLIE_LANG` | `pt` ou `en`: o idioma escolhido nas Preferências, fixo na abertura |
+
+`COLLIE_LANG` é como a CLI sabe o idioma mesmo com o sandbox escondendo do terminal o arquivo de preferências. Um terminal que estava aberto quando você mudou o idioma mantém o valor antigo até ser reiniciado. Veja [Instalar](/pt/docs/getting-started/install#idioma).
 
 ## Onde entram os hooks
 

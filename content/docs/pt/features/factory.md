@@ -1,8 +1,6 @@
 ---
 title: "Fábrica"
-description: "Um perfil do projeto, um doctor que dá nota, parecer por personas e um auto-land que integra localmente, sem push."
-status: preview
-since: 0.2.0
+description: "Um perfil do projeto, um doctor que dá nota, cenários em runtime, iscas, parecer por personas e um auto-land que integra localmente, sem push."
 ---
 
 A fábrica é um conjunto de camadas em cima do [laço](/pt/docs/features/loop) que leva um trabalho do PRD ao cercado
@@ -14,9 +12,9 @@ Use num projeto em que o laço já funciona e os checks merecem confiança. Tudo
 com um motivo próprio e chama você. A apresentação está em [/pt/features/factory](/pt/features/factory).
 
 ```callout
-kind: status
-title: Prévia desde a 0.2.0
-body: "O auto-land foi validado ponta a ponta num repositório descartável (cenários S1 a S10). Nada aqui faz push, abre PR ou cria tag: um land é um merge `--no-ff` local na base."
+kind: note
+title: Só local
+body: "Nada aqui faz push, abre PR ou cria tag: o auto-land do laço é um merge `--no-ff` local na base, e o que sai do seu computador continua sendo decisão sua. Uma [baia](/pt/docs/features/bays) aterrissa pela regra própria dela, também local."
 ```
 
 ## Como se conecta
@@ -36,7 +34,7 @@ cita:
 |---|---|
 | `static` | Lint, arquitetura e catracas (`factory.static.ratchets`). |
 | `judge` | O portão: se roda testes, e onde o CI o roda. |
-| `verification` | Cenários em runtime (`factory.verification.scenarios`). |
+| `verification` | Cenários em runtime (`factory.verification.scenarios`) que o `collie factory verify` rodou e passaram. |
 | `review` | Personas e limiar (`factory.review`). |
 | `prose` | Armadilhas da memória nomeadas para virar check (`factory.prose.traps`). |
 | `guardrails` | Orçamento, tentativas, comandos destrutivos, land, teto diário. |
@@ -131,8 +129,12 @@ land foi editado, o portão no HEAD, parecer limpo de cada tarefa, o aceite, o C
 `scripts/ci/run-tests.sh`, 1800 s), árvore limpa, base parada, ninguém mais trabalhando. Então `paddock land` por merge.
 
 Cada falha tem o próprio `stopReason`: `landGateRed`, `landReviewVeto`, `landAcceptRed`, `landCiRed`, `landDirty`,
-`landBaseMoved`, `landConflict`, `landNotFactory`, `landDailyCap`, `landNothing`. Quando para sem integrar, os commits da
+`landBaseMoved`, `landConflict`, `landNotFactory`, `landDailyCap`, `landNothing`, `landTasksNotDone` e, antes do próximo
+trabalho de uma corrente, `landDoctorRegressed` (o doctor não dá mais pelo menos 1 em `static` e `judge`). Quando para sem integrar, os commits da
 tentativa viram patch em `work-loops/<trabalho>/discarded/` (recupere com `git am`) e as tarefas deles reabrem.
+
+`--auto-land` e `--queue` são recusados numa [baia](/pt/docs/features/bays#laco-numa-baia): a baia aterrissa por
+`collie bay land` e pelo seu clique, não pelo laço.
 
 ### Fila e tetos
 
@@ -144,9 +146,73 @@ Toda execução com `--auto-land` termina com um resumo em markdown escrito uma 
 (`work-loops/<trabalho>/autoland/…md`, modo 0444): horários, `stopReason`, base antes e depois, quem aprovou e quem
 vetou, e a linha para reverter, como texto.
 
-## Iscas e catraca
+## Cenários de verificação
 
-`collie factory bait list|report` lê um catálogo de mudanças ruins conhecidas e a taxa de captura por camada e persona.
+Um cenário é um comando do projeto que exercita uma área em runtime (sobe o serviço, abre a tela, percorre o fluxo) e sai
+com 0 quando o comportamento se mantém. A camada `verification` do doctor só o conta depois que ele rodou, com esse
+comando, e passou.
+
+```json collie-work.json
+{
+  "factory": {
+    "version": 1,
+    "verification": {
+      "scenarios": [
+        { "area": "web", "command": "bash scripts/verify-web.sh", "timeout": 300 }
+      ]
+    }
+  }
+}
+```
+
+`timeout` vai de 1 a 600 s (padrão 120); um perfil tem até 100 cenários.
+
+```steps
+items:
+  - title: Rodar
+    command: collie factory verify --area web
+    result: "Cada cenário roda uma vez, no daemon, sob o sandbox do terminal que chamou, limitado pelo timeout; estourar o tempo é gravado como saída 124."
+  - title: Ler o registro
+    command: collie factory doctor
+    result: "Camada `verification`: 3 quando todos passam (2 se uma área de UI não tem cenário), no máximo 1 depois de uma falha, no máximo 2 enquanto um nunca foi executado ou mudou de comando depois da última execução."
+```
+
+`collie factory verify` sai 1 quando um cenário falhou. A CLI grava os resultados em
+`.collie/factory/verification-results.json` no seu processo (o daemon nunca o grava); uma execução substitui a anterior da
+mesma área e comando. Sem `--area` roda todos; os timeouts dos cenários escolhidos precisam somar menos de 3540 s, senão
+nada roda: divida com `--area`. Rode de um terminal com sandbox: sem perfil de sandbox ele é recusado antes de qualquer
+execução.
+
+## Iscas e catracas
+
+Uma **isca** é um defeito conhecido plantado de propósito para ver se a fábrica o pega. O catálogo é
+`docs/fabrica/iscas/catalogo.json` do projeto (cada isca tem `id`, `stack`, a `layer` que deveria pegá-la, um patch e o que
+esperar: `check-fail`, `veto` ou `guard`). A skill `factory-init` copia o catálogo do app para o seu projeto quando você
+pede iscas.
+
+```steps
+items:
+  - title: Listar o catálogo
+    command: collie factory bait list
+    result: Id, stack, camada que deveria pegar e resultado esperado. Só leitura.
+  - title: Plantar uma (dono)
+    command: collie factory bait run <id> --timeout 900
+    result: "Roda numa cópia descartável do que está commitado, fora de um terminal do Collie: o portão do `collie-work.json` na cópia com o patch."
+  - title: Ler a taxa
+    command: collie factory bait report
+    result: Taxa de captura por camada e por persona, as iscas que passaram e o que custaram.
+```
+
+O `bait run` prova só o **juiz mecânico**, o `gate` do projeto. Ele clona o que está commitado (nunca a sua árvore; de uma
+worktree ligada, precisa da base de harness adotada do repositório) numa pasta que sempre remove, lê o gate da cópia
+**antes** de aplicar o patch (uma isca não escolhe o próprio juiz) e roda o gate primeiro na cópia limpa: se ele já falha
+ali, a resposta é "inconclusivo" e nada é gravado. Depois aplica o patch e roda o gate de novo, offline, no sandbox
+estrito, por no máximo `--timeout` segundos (1 a 1800, padrão 900). Um gate que falha, ou que trava além do timeout, é
+isca **pega** (sai 0). Um gate que passa é isca que passou (sai 1): reforce essa camada. Uma isca com `expect` `veto` ou
+`guard` precisa de um agente, então responde `pending` (sai 2) e não grava nada: rode essas com a skill `factory-bait`.
+Um agente nunca roda `bait run`; só você, e a CLI grava o resultado em `.collie/factory/bait-results.json`. Uma isca que
+passou por uma camada tira 1 dela no doctor.
+
 `collie factory ratchet check|update|raise <nome>` roda uma medida cuja linha de base só desce; `raise` pede `--reason`.
 
 ## Limites conhecidos

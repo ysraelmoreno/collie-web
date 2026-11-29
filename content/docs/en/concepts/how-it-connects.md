@@ -23,7 +23,7 @@ This page follows one request from an agent to the service and back, and shows w
 ```
 
 - **`collied`** runs under launchd, so it lives on when you close the app. It starts the terminals' processes, keeps their output, holds the workspace (terminals, leashes, paddocks, panels), and runs git, the memory curator and the loop.
-- **The app** connects to the same socket to show and change all of that. Settings, sandbox grants, plug-in installs and `pr` lands are admin, and the service accepts admin only from the signed app itself.
+- **The app** is one window, a sidebar beside the canvas (see [Install](/docs/getting-started/install#the-window)). It connects to the same socket to show and change all of that. Settings, sandbox grants, plug-in installs and `pr` lands are admin, and the service accepts admin only from the signed app itself.
 - **`collie`** is a thin client: it turns `collie ask api "…"` into a request with the terminal's identity and sends it. Over MCP, the `collie` server of a Claude terminal sends the same requests.
 
 ## One request, end to end
@@ -51,6 +51,21 @@ items:
 Every command follows the same shape. What changes is the rule the service applies at step 4: Shepherd-only commands check the mark, paddock commands check who created the paddock, panel commands check that the panel is reachable.
 
 A command the running service does not know yet (an app updated but a service not restarted) answers "restart the service to use this".
+
+## What a terminal gets in its environment
+
+Among others, the service sets these when it launches a terminal, over the environment of your shell:
+
+| Variable | Value |
+|---|---|
+| `COLLIE_SOCKET` | the service's socket |
+| `COLLIE_TERMINAL_ID`, `COLLIE_TOKEN` | who the terminal is, and the proof |
+| `COLLIE_TERMINAL_NAME`, `COLLIE_WORKSPACE_ID` | its name and its workspace |
+| `COLLIE_PADDOCK_NAME`, `COLLIE_PADDOCK_PATH`, `COLLIE_BRANCH_NAME` | its paddock, when it has one |
+| `COLLIE_SHEPHERD` | `1` on a Shepherd |
+| `COLLIE_LANG` | `pt` or `en`: the language chosen in Preferences, fixed at launch |
+
+`COLLIE_LANG` is how the CLI knows the language even though the sandbox hides Collie's preferences file from the terminal. A terminal that was open when you changed the language keeps the old value until it is restarted. See [Install](/docs/getting-started/install#language).
 
 ## Where hooks come in
 

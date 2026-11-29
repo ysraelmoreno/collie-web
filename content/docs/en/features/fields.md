@@ -1,8 +1,6 @@
 ---
 title: "Fields"
 description: "Each agent in its own worktree inside the paddock; a passing check lands it."
-status: preview
-since: 0.3.0
 ---
 
 A field gives one summoned agent its own git worktree inside a paddock. The agent works and commits there, on its own
@@ -10,7 +8,8 @@ branch, without touching the paddock's tree or another agent's files. The work c
 paddock: by itself when an `ask --check` passes, or when the Shepherd runs `collie field land`.
 
 Use fields when a Shepherd runs several agents on the same paddock at once and you want each to build and commit alone.
-For one agent at a time, the paddock is enough. For the pitch, see [/features/fields](/features/fields).
+For one agent at a time, the paddock is enough; for a feature that lasts, with its own agents, loop and landing, use a
+[bay](/docs/features/bays). For the pitch, see [/features/fields](/features/fields).
 
 ## How it connects
 
@@ -40,10 +39,10 @@ The agent's orientation tells it: `Field "<name>" (branch collie/field/<name>): 
 
 ### Refusals
 
-`--field` is refused without the terminal sandbox, for a shell, with `--paddock`, `--cwd` or `--shepherd`, outside a git
+`--field` is refused without the terminal sandbox, for a shell, with `--bay`, `--paddock`, `--cwd` or `--shepherd`, outside a git
 paddock, with a loop in lanes (`work run --parallel` above 1) running in the paddock, or when the paddock already has
 `fields.max` live fields (the message gives the number). The name is the agent's: `a-z`, `0-9` and `-`, up to 40
-characters.
+characters. `bay new` refuses a name a field of the repository already holds.
 
 ## The states
 
@@ -68,7 +67,8 @@ reason and the field stays `ready`. On a conflict or a broken gate the merge is 
 `<root>/fields/<name>-<n>.patch` (mode 0600) and the state becomes `conflict`.
 
 **`field drop <name> [--keep-branch]`** dismisses the agent and removes the worktree. Without `--keep-branch`, the code is
-kept as a patch and the branch deleted.
+kept as a patch and the branch deleted. If the patch cannot be made (git cannot count the commits, or the diff is too big),
+the drop is refused and the branch and worktree stay: commits are never deleted unsaved.
 
 **Dismissing the agent** (`collie dismiss`, "End branch", the cascade) writes what is not committed (tracked and
 untracked, not ignored) to `<root>/fields/<name>-wip.patch`, removes the worktree and **keeps the branch**. The Shepherd
@@ -97,6 +97,13 @@ in its tree turns nothing on.
 `field list`, `field land` and `field drop` are CLI commands for the Shepherd that summoned the agent; they are not
 offered over MCP, and the app does not show fields yet. The Shepherd learns `summon --field` and `field list|land|drop`
 in its orientation only when it fits the orientation's limit.
+
+## Fields and bays
+
+A field is one terminal's short worktree and comes back by `field land`. A [bay](/docs/features/bays) is a long one for
+several agents, with its own tab, loop and validated landing; summon into it with `--bay`, never with `--field`. The two
+use different branches (`collie/field/<name>` and `collie/bay/<name>`) and different patch folders (`<root>/fields` and
+`<root>/bays`).
 
 ## Pitfalls
 

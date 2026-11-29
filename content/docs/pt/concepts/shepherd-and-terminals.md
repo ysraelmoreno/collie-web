@@ -27,7 +27,9 @@ Um terminal também pertence a no máximo um cercado (ou ao Pasto) e a no máxim
 
 Um terminal alcança exatamente os terminais ligados a ele por guia, direto. Não há transitividade: se A está ligado a B e B a C, A não alcança C. Só terminais com sandbox participam. Um **terminal livre** (sem sandbox) nunca é alcançado por guia nenhuma e não alcança ninguém.
 
-A mesma regra vale para painéis. Um painel no canvas (Navegador, Dispositivo, Design…) é alcançável pelos terminais ligados a ele; um painel numa doca é alcançável por todos os terminais. As ferramentas de painéis que um terminal não alcança ficam ocultas na lista MCP dele.
+A mesma regra vale para painéis. Um painel no canvas (Navegador, Dispositivo, Design…) é alcançável pelos terminais ligados a ele; um painel numa doca é alcançável por todos os terminais. As ferramentas de painéis que um terminal não alcança ficam ocultas na lista MCP dele. Um painel de Dispositivo traz uma segunda regra: um aparelho pertence a um cercado por vez (veja [Dispositivos](/pt/docs/features/devices#um-aparelho-um-cercado)).
+
+Na barra lateral, o cercado atual mostra isso como uma árvore: os terminais convocados por um Pastor ficam recuados sob ele, que é a guia desenhada como lista. A árvore é uma vista; a guia continua sendo a permissão.
 
 As guias vêm de três lugares:
 
@@ -48,7 +50,7 @@ collie check <nome>              # a saída recente dele (--lines, --screen)
 collie reply "<texto>"           # responde o ask que você recebeu (até 8 KiB)
 ```
 
-Ele também abre os próprios navegadores de teste (até 8, headless a não ser com `--visible`) e Prévias, lê e grava memória, mantém o próprio [registro de trabalho](/pt/docs/features/work-log) e pede acesso ao sandbox com `collie access request`. Um acesso bloqueado vira um cartão no app: peça, não contorne.
+Ele também abre os próprios navegadores de teste (até 8, headless a não ser com `--visible`) e Prévias, lê e grava memória, mantém o próprio [registro de trabalho](/pt/docs/features/work-log) e pede acesso ao sandbox com `collie access request`. Um acesso bloqueado vira um cartão no app, no nó e em **Precisa de você (n)** no rodapé da barra lateral: peça, não contorne. Um pedido de guia de um Pastor (`collie leash request`) cai na mesma lista.
 
 A resposta de um `ask` é a última mensagem do alvo quando o turno dele termina: um hook do Claude, um `collie reply`, ou a ociosidade, para agentes sem hook de fim de turno (shell, Cursor). Um `collie reply` sem ask esperando diz para usar `collie notify`.
 

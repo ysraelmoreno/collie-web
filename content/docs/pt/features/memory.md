@@ -48,6 +48,12 @@ collie memory save --kind map --subject work-store --path Sources/Work \
 
 Um save novo com o mesmo `--subject` substitui o antigo. O `search` devolve 10 resultados por padrão, no máximo 50.
 
+### Busca no início de cada tarefa
+
+`collie memory task "<o que você vai fazer>"` é a chamada para o início de uma tarefa: devolve regras novas, retratações e as memórias relevantes àquela linha. Um agente que lê a orientação é avisado do hábito: buscar a cada tarefa, ler o que vai usar com `collie memory get <id>` e citar o id.
+
+Num [laço](/pt/docs/features/loop), o Collie põe isso sozinho no prompt de cada tarefa, como uma linha fixa de no máximo 400 bytes. Ela sugere até quatro termos de busca tirados da tarefa: identificadores e partes de caminho do título, do cabeçalho do spec, do caminho do spec e de cada caminho de `--scope` (`Sources/Cart/Total.swift` dá `total` e `cart`). Palavras comuns, palavras de ruído (`task`, `fix`, `test`, `docs`…) e tudo que pareça segredo ficam de fora, e nenhum texto de memória entra na linha. O agente então roda `collie memory search "<termo>"`, lê o que vai usar e cita o id de 8 letras no resultado dele. O `memory stats` conta essas buscas por agente: quantas buscas de tarefa, e a fatia de tarefas do laço com pelo menos uma.
+
 ## O que é injetado, e quando
 
 ```stats
@@ -64,15 +70,27 @@ items:
 | Cada prompt | Recados do quadro endereçados a você, os comentários do usuário nas suas páginas, depois as memórias relevantes ao prompt, sem repetir. |
 | Depois de compactar | Seu trabalho ativo (tarefas abertas, 3 últimas notas), o último recado do quadro para você, os 3 últimos status do lote, depois o índice. |
 
+Uma memória é injetada uma vez por sessão: ela não volta depois de um reinício do serviço, e uma compactação deixa cada uma entrar de novo uma vez. Quase-duplicatas (mesmo tipo e escopo, com o mesmo assunto, títulos parecidos ou sentido muito próximo) nunca entram juntas num bloco: a melhor entra e as outras contam como vistas. As linhas que o Collie escreve em volta delas seguem o [idioma](/pt/docs/getting-started/install#idioma) das Preferências.
+
 Cada memória injetada por inteiro começa com um id curto. Só o Claude recebe essa injeção. O Codex não recebe nada no
 início nem por prompt: lê os recados com `collie lot board` e os comentários com `collie comment list`.
 
 ## O ciclo de vida
 
-Uma memória de projeto nova nasce **provisória**. Se ninguém a usa, é arquivada (reversível, com linha no digest) depois
-de 21 dias para decisões e mapas, 60 dias para armadilhas e procedimentos. Usada com proveito em 2 dias e 2 sessões,
-vira **ganha**. Usada o bastante por semanas e confirmada pelo curador, vira **longo prazo**: até 12 por projeto, e no
-máximo 3 delas entram inteiras no início. Memórias que você fixa ou edita ficam fora desse ciclo.
+Uma memória de projeto nova nasce **provisória**. Se ninguém a usa, é arquivada (reversível, com linha no digest) depois de 21 dias para decisões e mapas, 60 dias para armadilhas e procedimentos. Usada em 2 dias e 2 sessões, **com pelo menos um uso que tenha evidência**, vira **ganha**. Usada o bastante por semanas e confirmada pelo curador, vira **longo prazo**: até 12 por projeto, e no máximo 3 delas entram inteiras no início. Memórias que você fixa ou edita ficam fora desse ciclo.
+
+### O que conta como uso
+
+Injetar uma memória não é usá-la. O Collie conta:
+
+| Uso | Quando conta | Evidência |
+|---|---|---|
+| Citação | a última mensagem do agente nomeia o id de 8 letras da memória, ou o título inteiro (3 palavras ou mais) | sim |
+| Leitura | `collie memory get <id>` de uma memória injetada nesta sessão | sim |
+| `flag --useful` | só numa sessão que já recebeu um prompt seu, no máximo 3 por sessão | sim |
+| Implícito | você manda o próximo prompt e não corrige a memória | não |
+
+Um prompt mandado por outro agente ou por um laço não conta como uso implícito. As memórias injetadas numa tentativa de laço esperam o veredito dela e só contam se a tarefa passou de primeira; o que a tentativa citou ou leu vira então evidência. Memórias que já eram ganhas mantêm o nível; só as promoções novas pedem evidência. Buscas e leituras também alimentam o ranking da busca, mas uma leitura só pesa enquanto tem menos de 30 dias.
 
 ### Julgar o que foi injetado
 
@@ -111,10 +129,27 @@ memória volta à injeção.
 
 ## Observabilidade
 
-`collie memory stats [--since 7d|24h|2w|<data ISO>]` mostra a cobertura (prompts com ao menos uma memória), injeções e
-tokens por dia, as mais usadas, as **mortas** (mais de 30 dias sem injeção), correções repetidas e o custo do curador. A
-aba "Observabilidade" do painel "Memória" mostra o mesmo, com **Exportar JSON**. Os eventos vão para
-`~/Library/Application Support/Collie/metrics/`, nunca com texto de memória nem de conversa.
+```sh
+collie memory stats                      # texto, últimos 7 dias
+collie memory stats --since 24h --lot checkout
+collie memory stats --json               # o relatório completo
+```
+
+`--since` aceita `7d` (padrão), `24h`, `2w` ou uma data ISO; `--project`, `--lot` e `--terminal` restringem (um agente só vê o próprio lote, o projeto e o global). O JSON traz a cobertura (prompts com ao menos uma memória), injeções e tokens por dia, as mais usadas, as **mortas** (mais de 30 dias sem injeção), correções repetidas e o custo do curador. A saída em texto mostra a saúde do ciclo de aprendizado, por exemplo:
+
+```text
+Cobertura: 71.4% dos prompts com memória (50 de 70)
+Precisão (frouxo): 42.0% das injetadas contadas como usadas (21 de 50)
+Uso com evidência: 18.0% das injeções (9 de 50)
+Níveis: provisória 14 · earned 6 · longTerm 2 · contestadas 1
+earned por: evidência 3 · implícito 2 · desconhecido 1
+Coorte antes/depois de 2026-11-26: provisória 9/5 · earned 4/2 · longTerm 2/0
+Provisórias vencendo em 7 dias sem evidência: 3
+```
+
+**Precisão** é o número frouxo: inclui usos implícitos. **Uso com evidência** é o estrito: citações, leituras e marcações `--useful`. **earned por** diz o que fez cada memória subir, e a linha de **coorte** divide os níveis entre memórias dadas antes e depois de 26 de novembro de 2026, o dia em que "ganha" passou a pedir evidência. A última linha conta as provisórias que vencem em uma semana sem nada para mostrar.
+
+A aba "Observabilidade" do painel "Memória" (⌘K → **Memória**) mostra o mesmo, para 24 h, 7, 30 ou 90 dias, com **Exportar JSON**. As falhas do curador são agrupadas por motivo e provedor, uma chamada de teste do curador fica fora das contas, e um job parado na pasta `failed/` do curador é apagado depois de 7 dias. Os eventos vão para `~/Library/Application Support/Collie/metrics/`, nunca com texto de memória nem de conversa.
 
 ```callout
 kind: note
@@ -127,4 +162,5 @@ body: Toda sessão usa memória, então não há comparação controlada. O Coll
 - Uma memória é dado, não ordem. Confira uma memória que cita arquivo ou flag antes de agir por ela, e marque
   `--outdated` quando estiver errada.
 - Salvar com um `--subject` que já existe substitui aquela memória. Use um assunto novo para um fato novo.
+- `flag --useful` é para uma memória que ajudou *você*, numa sessão que você começou. Um agente que marca tudo como `--useful` por conta própria não conta nada.
 - A memória de um lote é invisível fora dele. Promova o que o projeto inteiro deve saber.

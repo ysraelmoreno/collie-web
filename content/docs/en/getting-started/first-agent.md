@@ -12,7 +12,7 @@ This page creates a Shepherd, has it summon a worker and ask it something, and s
 ```steps
 items:
   - title: Open the new terminal sheet
-    result: Right-click on the canvas, or ⌘K → **New terminal**.
+    result: "**＋ New agent › Plain terminal** in the sidebar, right-click on the canvas, or ⌘K → **New terminal**."
   - title: Pick the agent
     result: One card per preset — **Claude**, **Codex**, **Cursor**, **Shell** (`zsh`) or **Custom** (your own command).
   - title: Name it and pick its folder
@@ -22,6 +22,8 @@ items:
   - title: Create it
     result: "**Create terminal**. The node shows the **Shepherd** tag."
 ```
+
+A paddock with no terminal yet shows the **Start with an agent** card on the canvas, with **＋ New agent**: it opens this same sheet.
 
 Leave **Free terminal (no sandbox)** off. A free terminal sees and changes everything you can, and no leash reaches it: it cannot summon, and nobody can ask it anything. It is only for your own work.
 
@@ -75,7 +77,7 @@ collie check reader         # the last 200 lines of reader's output (--lines N)
 collie check reader --screen  # the screen as drawn now
 ```
 
-In the **Trilho** ("Rail") layout, the side panel shows the agent tree: the Shepherd and the terminals leashed to it, with a badge for pending cards.
+The sidebar shows the same thing as a tree, under the current paddock: the Shepherd (with its **Shepherd** tag) and, indented below it, the terminals it summoned, each with a dot and its state in words. A caret folds a Shepherd's workers. A number on a row counts the cards waiting for that agent, and everything that waits for you is also listed under **Needs you (n)** at the sidebar's foot, with the same answers as the node. A click on a row centers that terminal on the canvas; ⌘-click and ⇧-click select several, and a right-click acts on the selection.
 
 ## End it
 

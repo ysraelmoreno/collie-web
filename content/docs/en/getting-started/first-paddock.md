@@ -12,7 +12,7 @@ Make one paddock per effort: a feature, a bug, an experiment. Everything outside
 ```steps
 items:
   - title: Open the new paddock sheet
-    result: The **+** in the rail, or ⌘K → **New paddock…**.
+    result: The **+** next to **Paddocks** in the sidebar, or ⌘K → **New paddock…**.
   - title: Name it
     result: Letters, digits and `-`, up to 40 characters. The sheet shows the name it will be created with.
   - title: Pick the folder
@@ -41,7 +41,7 @@ Turn the switch off, or pick a folder that is not a git repository, and you get 
 
 ## Put a terminal in it
 
-With the paddock selected in the rail, create a terminal (right-click on the canvas, or ⌘K → **New terminal**). The sheet's **Paddock** field shows the paddock; the terminal's folder is the paddock's worktree. Its sandbox follows: in strict mode, the terminal writes only inside that worktree.
+Click the paddock in the sidebar to make it the current one, then create a terminal: **＋ New agent › Plain terminal** in the sidebar, right-click on the canvas, or ⌘K → **New terminal**. The sheet's **Paddock** field shows the paddock; the terminal's folder is the paddock's worktree. Its sandbox follows: in strict mode, the terminal writes only inside that worktree.
 
 Try it with a plain shell first:
 
@@ -54,7 +54,9 @@ A Shepherd can also create paddocks for you, and its summoned agents land in its
 
 ## Status
 
-Each paddock has a status, shown as a dot with its own shape in the rail: **Working**, **Blocked**, **In review**, **Idle** and **Done**. It is computed from its terminals; set by hand from the paddock's **Status** menu, it holds until that changes. An agent in the paddock can set it too:
+The sidebar shows each paddock with its activity in words, computed from its terminals: "waiting for you" (a card or an attention badge), "N working" or "idle". The current paddock opens as a tree: its name, its branch (`collie/checkout ← main`, or the folder's path for a folder paddock), its ⋯ menu, then each agent with the panels it opened. A click on an agent or panel centers it on the canvas; a double click on an agent opens its edit sheet.
+
+Besides that, a paddock has a **status** you set: **Working**, **Blocked**, **In review**, **Idle** or **Done**. It is not computed: you choose it in the paddock's menu (⋯ on the current paddock, or right-click on its row), or an agent in the paddock sets it, and it holds until that changes. `collie paddock list` prints each paddock with its status.
 
 ```sh
 collie paddock status checkout review
@@ -62,7 +64,7 @@ collie paddock status checkout review
 
 ## Land it
 
-When the work is committed, land the paddock from its **Land** menu. Four modes:
+When the work is committed, land the paddock from its menu, under **Land**. Four modes:
 
 | Mode | What it does |
 |---|---|

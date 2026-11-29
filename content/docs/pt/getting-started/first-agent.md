@@ -12,7 +12,7 @@ Esta página cria um Pastor, faz ele convocar um agente e perguntar algo a ele, 
 ```steps
 items:
   - title: Abra a folha de novo terminal
-    result: Clique direito no canvas, ou ⌘K → **Novo terminal**.
+    result: "**＋ Novo agente › Terminal simples** na barra lateral, clique direito no canvas, ou ⌘K → **Novo terminal**."
   - title: Escolha o agente
     result: Um cartão por preset — **Claude**, **Codex**, **Cursor**, **Shell** (`zsh`) ou **Próprio** (o seu comando).
   - title: Dê um nome e escolha a pasta
@@ -22,6 +22,8 @@ items:
   - title: Crie
     result: "**Criar terminal**. O nó mostra a etiqueta **Pastor**."
 ```
+
+Um cercado sem terminal ainda mostra no canvas o cartão **Comece com um agente**, com **＋ Novo agente**: ele abre esta mesma folha.
 
 Deixe **Terminal livre (sem sandbox)** desligado. Um terminal livre vê e altera tudo o que você pode, e nenhuma guia chega a ele: ele não convoca ninguém, e ninguém pergunta nada a ele. É só para o seu próprio trabalho.
 
@@ -75,7 +77,7 @@ collie check leitor           # as últimas 200 linhas da saída do leitor (--li
 collie check leitor --screen  # a tela como está desenhada agora
 ```
 
-Na disposição **Trilho**, o painel lateral mostra a árvore de agentes: o Pastor e os terminais ligados a ele, com um selo para cartões pendentes.
+A barra lateral mostra a mesma coisa como uma árvore, sob o cercado atual: o Pastor (com a etiqueta **Pastor**) e, recuados abaixo dele, os terminais que ele convocou, cada um com um ponto e o estado em palavras. Uma seta recolhe os trabalhadores de um Pastor. Um número na linha conta os cartões esperando aquele agente, e tudo o que espera por você também aparece em **Precisa de você (n)** no rodapé da lateral, com as mesmas respostas do nó. Um clique na linha centraliza o terminal no canvas; ⌘-clique e ⇧-clique selecionam vários, e o clique direito age sobre a seleção.
 
 ## Encerrar
 
