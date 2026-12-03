@@ -182,6 +182,64 @@ const en: ChangelogCopy = {
   },
   releases: [
     {
+      v: "1.1.0",
+      date: "2026-12-03",
+      headline: "Agent cards, a first-use AI setup and a landing that says what is missing.",
+      highlights: [
+        {
+          area: "agents",
+          title: "Cards made by agents",
+          body: "`collie ui show|update|close` opens a native card beside the terminal that asked: text, status, lists, tables, code, progress, charts, forms and buttons. Buttons only do what Collie knows (notify the agent, copy, open a local URL), every text is treated as untrusted, and your click reaches the agent as data, never as an instruction. A `process` card shows an app's dev server, with start, stop, restart and open.",
+          cmd: {
+            prompt: "Show me the dev server in a card",
+            command: "collie ui show",
+          },
+        },
+        {
+          area: "app",
+          title: "AI setup on first use",
+          body: "The first time you open Collie, a sheet lists the agent CLIs, says which are installed, installs a missing one, opens its login in a terminal and sets the default agent for new terminals. If you already use Collie, you never see it.",
+        },
+        {
+          area: "bays",
+          title: "A landing that says what is missing",
+          body: "When validated landing is off, the message names the file, the branch and the rule to commit. A disabled land button says why: not ready, no rule, pre-check running or failed, nothing to land, or already in the base. Preferences gets a Validated landing row per paddock, with the rule to copy; the app never writes that file.",
+        },
+      ],
+      items: [
+        {
+          k: "imp",
+          area: "harness",
+          t: "Breaking: the harness in force is the committed `collie-work.json` at the worktree's HEAD. `harness.adopt`, the pins and the adopted-base messages are gone; a looser harness counts once it is committed. A bay's landing is still judged by the destination paddock's HEAD, and a protected file changed but not committed is still refused.",
+        },
+        {
+          k: "new",
+          area: "bays",
+          t: "A bay already in the base (merged by hand) is detected, shown as already in the base and offered for discard; `collie bay land` refuses it before a pre-check. A squash merge is not detected.",
+        },
+        {
+          k: "imp",
+          area: "loop",
+          t: "`collie factory bait run` from inside a bay copies its paddock's HEAD, not the bay's.",
+        },
+        {
+          k: "fix",
+          area: "bays",
+          t: "The bay pre-check no longer fails with `EPERM` under the sandbox, and an environment failure is no longer reported as blocked by tests.",
+        },
+        {
+          k: "fix",
+          area: "bays",
+          t: "Two answers to the same landing card at once land once; the second always gets a `conflict`.",
+        },
+        {
+          k: "fix",
+          area: "updates",
+          t: "CI: flaky and endless tests fixed or bounded, and two load-sensitive tests moved to a quarantine lane.",
+        },
+      ],
+    },
+    {
       v: "1.0.0",
       date: "2026-11-29",
       headline: "Collie 1.0: the first stable release.",
@@ -1169,6 +1227,64 @@ const pt: ChangelogCopy = {
     ],
   },
   releases: [
+    {
+      v: "1.1.0",
+      date: "2026-12-03",
+      headline: "Cartões dos agentes, setup de IA no primeiro uso e um pouso que diz o que falta.",
+      highlights: [
+        {
+          area: "agents",
+          title: "Cartões feitos pelos agentes",
+          body: "`collie ui show|update|close` abre um cartão nativo ao lado do terminal que pediu: texto, status, listas, tabelas, código, progresso, gráficos, formulários e botões. Os botões só fazem o que o Collie conhece (avisar o agente, copiar, abrir uma URL local), todo texto é tratado como não confiável, e o seu clique chega ao agente como dado, nunca como instrução. Um cartão `process` mostra o servidor de dev de um app, com iniciar, parar, reiniciar e abrir.",
+          cmd: {
+            prompt: "Mostre o servidor de dev num cartão",
+            command: "collie ui show",
+          },
+        },
+        {
+          area: "app",
+          title: "Setup de IA no primeiro uso",
+          body: "Na primeira vez que você abre o Collie, uma folha lista as CLIs de agente, diz quais estão instaladas, instala a que falta, abre o login dela num terminal e define o agente padrão dos terminais novos. Quem já usa o Collie nunca a vê.",
+        },
+        {
+          area: "bays",
+          title: "Um pouso que diz o que falta",
+          body: "Com a aterrissagem validada desligada, a mensagem diz o arquivo, o branch e a regra a commitar. Um botão de pouso desabilitado diz por quê: não está pronta, sem regra, pre-check rodando ou com falha, nada a pousar ou já está na base. As Preferências ganham a linha Aterrissagem validada por cercado, com a regra para copiar; o app nunca escreve esse arquivo.",
+        },
+      ],
+      items: [
+        {
+          k: "imp",
+          area: "harness",
+          t: "Mudança incompatível: a harness em vigor é o `collie-work.json` commitado no HEAD da worktree. `harness.adopt`, as fixações e as mensagens de base adotada saíram; uma harness mais frouxa vale assim que é commitada. O pouso de uma baia continua julgado pelo HEAD do cercado de destino, e um arquivo protegido alterado sem commit continua recusado.",
+        },
+        {
+          k: "new",
+          area: "bays",
+          t: "Uma baia que já está na base (mesclada à mão) é detectada, aparece como já está na base e é oferecida para descarte; `collie bay land` a recusa antes de um pre-check. Um squash merge não é detectado.",
+        },
+        {
+          k: "imp",
+          area: "loop",
+          t: "`collie factory bait run` de dentro de uma baia copia o HEAD do cercado, não o da baia.",
+        },
+        {
+          k: "fix",
+          area: "bays",
+          t: "O pre-check da baia não falha mais com `EPERM` no sandbox, e uma falha de ambiente não aparece mais como bloqueado por testes.",
+        },
+        {
+          k: "fix",
+          area: "bays",
+          t: "Duas respostas ao mesmo cartão de pouso ao mesmo tempo pousam uma vez só; a segunda sempre recebe um `conflict`.",
+        },
+        {
+          k: "fix",
+          area: "updates",
+          t: "CI: testes instáveis ou sem fim corrigidos ou limitados, e dois testes sensíveis à carga foram para uma fila de quarentena.",
+        },
+      ],
+    },
     {
       v: "1.0.0",
       date: "2026-11-29",
