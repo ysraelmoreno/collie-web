@@ -1,11 +1,11 @@
 ---
 title: "CLI"
-description: "Todos os comandos do collie da v1.0.0, por grupo, com quem pode rodar cada um."
+description: "Todos os comandos do collie da v1.1.0, por grupo, com quem pode rodar cada um."
 ---
 
 O `collie` é a linha de comando que os agentes e você usam para falar com o [daemon](/pt/docs/internals/daemon-and-socket). Dentro de um terminal do Collie ele vem primeiro no `PATH` e já leva o token do terminal. A maioria dos comandos também é ferramenta MCP nos terminais Claude, com `_` no lugar dos espaços (`collie work status` é `work_status`).
 
-Esta página lista os comandos da v1.0.0. A ajuda da própria CLI é a fonte de cada flag: `collie --help`, `collie <grupo> --help`, `collie <comando> --help`.
+Esta página lista os comandos da v1.1.0. A ajuda da própria CLI é a fonte de cada flag: `collie --help`, `collie <grupo> --help`, `collie <comando> --help`.
 
 ## Convenções
 
@@ -82,7 +82,7 @@ Uma baia é uma worktree longa do seu cercado (`bay-<nome>`, branch `collie/bay/
 | `collie bay new <nome> [--from <ref>]` | Cria uma baia (nome com `a-z`, `0-9`, `-`, até 40) a partir do HEAD do seu cercado, ou de `--from`. | Pastor |
 | `collie bay list` / `collie bay get <nome>` | As baias do seu cercado: branch, estado, commits à frente da base, terminais abertos. | Pastor |
 | `collie bay ready <nome>` | Marca como pronta para aterrissar (de ativa, ou de bloqueada de novo). | Pastor |
-| `collie bay land <nome>` | Verifica para o landing: o pre-check na base do seu cercado. Depois de um pre-check verde, só aterrissa sozinha dentro da regra que você fixou ([Quando aterrissa sozinha](/pt/docs/features/bays#quando-aterrissa-sozinha)); o resto deixa um cartão para você. | Pastor |
+| `collie bay land <nome>` | Verifica para o landing: o pre-check na base do seu cercado. Depois de um pre-check verde, só aterrissa sozinha dentro da regra que você fixou ([Quando aterrissa sozinha](/pt/docs/features/bays#quando-aterrissa-sozinha)); o resto deixa um cartão para você. Uma baia que já está na base é recusada antes do pre-check, e com a aterrissagem validada desligada a recusa diz o arquivo, o branch e a regra a commitar. | Pastor |
 | `collie bay cancel <nome>` | Cancela um pre-check em andamento: volta a pronta, mantendo o último pre-check verde. | Pastor |
 | `collie bay drop <nome> [--keep-branch]` | Dispensa os terminais, guarda o trabalho como patch, remove a worktree e, sem `--keep-branch`, a branch. | Pastor |
 
@@ -105,6 +105,18 @@ O lado do dono, com `--paddock <id>` (o app; `admin bay list\|new\|drop\|ready\|
 | `collie panel close <nome>` | Fecha. | Qualquer, os seus |
 | `collie panel move <nome> <posição> [--paddock …]` | Move. | Qualquer, os seus |
 | `collie panel list` | Os painéis que você alcança. | Qualquer |
+
+## Cartões
+
+Cartões nativos que um agente mostra ao lado do próprio terminal, a partir de um spec JSON v1: texto, status, lista, tabela, código, progresso, gráfico, formulário, botões e checklist. Tudo num cartão é desenhado como texto, os botões só nomeiam ações que o Collie conhece, e o que você faz num cartão chega ao agente como dado, nunca como instrução. No máximo 4 por terminal e 16 por cercado. `collie ui …` e `collie card …` são os mesmos comandos.
+
+| Comando | O que faz | Quem |
+|---|---|---|
+| `collie ui show --spec <arquivo\|->` | Mostra um cartão a partir do spec (um arquivo, ou `-` para stdin; até 64 KiB). Devolve o id do cartão. | Qualquer terminal |
+| `collie ui update <id> --data <arquivo\|->` | Muda campos dos nós do cartão, tudo de uma vez (até 16 KiB). Acima de 10 atualizações por segundo, as extras caem e só a última é aplicada: mande o estado completo dos nós que mudam. | Qualquer terminal, os seus |
+| `collie ui close <id>` | Fecha o cartão. | Qualquer terminal, os seus |
+| `collie ui list` | Os seus cartões abertos (o app vê todos). | Qualquer |
+| `collie ui event <seq>` | O que você fez num cartão do agente, pelo número do aviso: nó, ação e os valores do formulário. | Qualquer terminal, os seus |
 
 ## Registro de trabalho
 
@@ -151,7 +163,7 @@ Só CLI. Veja [Fábrica](/pt/docs/features/factory).
 | `collie factory doctor [--min 0-3]` | Dá nota de 0 a 3 às camadas do perfil (static, judge, verification, review, prose, guardrails); exit 1 abaixo de `--min` (padrão 1). | Qualquer |
 | `collie factory verify [--area <a>]` | Roda os cenários de verificação do perfil (`factory.verification.scenarios`) no sandbox e grava em `.collie/factory/verification-results.json`; exit 1 se um falhou. `--area` roda só os dessa área e mantém os outros resultados. | Qualquer |
 | `collie factory bait list` / `collie factory bait report` | O catálogo de mudanças ruins conhecidas e a taxa de captura por camada e persona. | Qualquer |
-| `collie factory bait run <id> [--timeout <s>]` | Planta uma isca que falha o check num clone descartável do projeto commitado e roda o gate nela (1 a 1800 s, padrão 900). Exit 0 pega, 1 passou, 2 pendente: iscas de veto e de guarda dependem da revisão. Grava a execução em `.collie/factory/bait-results.json`. Prova só o juiz mecânico. | Você (a sua CLI, fora de um terminal do Collie) |
+| `collie factory bait run <id> [--timeout <s>]` | Planta uma isca que falha o check num clone descartável do projeto commitado e roda o gate nela (1 a 1800 s, padrão 900). Exit 0 pega, 1 passou, 2 pendente: iscas de veto e de guarda dependem da revisão. Rodada de dentro de uma baia, copia o HEAD do cercado, não o da baia. Grava a execução em `.collie/factory/bait-results.json`. Prova só o juiz mecânico. | Você (a sua CLI, fora de um terminal do Collie) |
 | `collie factory ratchet check\|update <nome>` | Uma medida cuja linha de base só desce. `check` sai com 1 quando ela mudou. | Qualquer |
 | `collie factory ratchet raise <nome> --reason <texto>` | Sobe a linha de base, com motivo escrito (de 1 a 200 caracteres). | Qualquer |
 
@@ -165,7 +177,6 @@ Regras e checks para agentes fora de um laço, a partir da seção `harness` do 
 | `collie harness check gate\|smoke\|<área>` | Roda esse check do `collie-work.json` commitado no sandbox do seu terminal e o registra para este terminal e estado da árvore; `requireBefore` só deixa o comando passar depois de um check verde na mesma árvore. Exit 1 se falhar. | Qualquer terminal |
 | `collie harness doctor` | Confere a pasta de ganchos do git do seu terminal: presente, legível, não gravável, os dois scripts executáveis. Exit 1 se houver problema. | Qualquer terminal |
 | `collie harness init [--preset minimo\|estrito\|semgrep] [--print]` | Escreve uma seção `harness` pronta no `collie-work.json` deste projeto (`estrito` pede um `gate`); `--print` mostra o arquivo e não grava nada. Recusado dentro de um terminal do Collie. | Você (a sua CLI) |
-| `collie harness adopt [--paddock … \| --terminal … \| --bay …] [--clear]` | A base do harness passa a ser a commitada no HEAD agora, mesmo que mais frouxa. `--clear` apaga a base: a próxima leitura fixa a do HEAD. Só o dono, pelo canal de admin (o app ainda não tem botão). | Você |
 
 ## Memória e lotes
 

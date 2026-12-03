@@ -1,11 +1,11 @@
 ---
 title: "CLI"
-description: "Every collie command of Collie 1.0.0, by group, with who may run it."
+description: "Every collie command of Collie 1.1.0, by group, with who may run it."
 ---
 
 `collie` is the command line that agents and you use to talk to the [daemon](/docs/internals/daemon-and-socket). Inside a Collie terminal it is first on `PATH` and already carries the terminal's token. Most commands are also MCP tools for Claude terminals, named with `_` instead of spaces (`collie work status` is `work_status`).
 
-This page lists the commands of Collie 1.0.0. The CLI's own help is the source of every flag: `collie --help`, `collie <group> --help`, `collie <command> --help`.
+This page lists the commands of Collie 1.1.0. The CLI's own help is the source of every flag: `collie --help`, `collie <group> --help`, `collie <command> --help`.
 
 ## Conventions
 
@@ -82,7 +82,7 @@ A bay is a long-lived worktree of your paddock (`bay-<name>`, branch `collie/bay
 | `collie bay new <name> [--from <ref>]` | Creates a bay (name `a-z`, `0-9`, `-`, up to 40) cut from your paddock's HEAD, or from `--from`. | Shepherd |
 | `collie bay list` / `collie bay get <name>` | Your paddock's bays: branch, state, commits past the base, open terminals. | Shepherd |
 | `collie bay ready <name>` | Marks it ready to land (from active, or blocked again). | Shepherd |
-| `collie bay land <name>` | Verifies it for landing: the pre-check on your paddock's base. After a green pre-check it lands on its own only within the rule you pinned ([When it lands on its own](/docs/features/bays#when-it-lands-on-its-own)); anything else leaves you a card. | Shepherd |
+| `collie bay land <name>` | Verifies it for landing: the pre-check on your paddock's base. After a green pre-check it lands on its own only within the rule you pinned ([When it lands on its own](/docs/features/bays#when-it-lands-on-its-own)); anything else leaves you a card. A bay already in the base is refused before the pre-check, and with validated landing off the refusal names the file, the branch and the rule to commit. | Shepherd |
 | `collie bay cancel <name>` | Cancels a running pre-check: back to ready, the last green pre-check kept. | Shepherd |
 | `collie bay drop <name> [--keep-branch]` | Dismisses its terminals, keeps the work as a patch, removes the worktree and, without `--keep-branch`, the branch. | Shepherd |
 
@@ -105,6 +105,18 @@ The owner's side, with `--paddock <id>` (the app; `admin bay list\|new\|drop\|re
 | `collie panel close <name>` | Closes it. | Any, own panels |
 | `collie panel move <name> <placement> [--paddock …]` | Moves it. | Any, own panels |
 | `collie panel list` | Panels you reach. | Any |
+
+## Cards
+
+Native cards an agent shows beside its own terminal, from a v1 JSON spec: text, status, list, table, code, progress, chart, form, buttons and checklist. Everything on a card is drawn as text, buttons name only actions Collie knows, and what you do on a card reaches the agent as data, never as an instruction. At most 4 per terminal and 16 per paddock. `collie ui …` and `collie card …` are the same commands.
+
+| Command | What it does | Who |
+|---|---|---|
+| `collie ui show --spec <file\|->` | Shows a card from the spec (a file, or `-` for stdin; up to 64 KiB). Returns the card's id. | Any terminal |
+| `collie ui update <id> --data <file\|->` | Changes fields of the card's nodes, all at once (up to 16 KiB). Over 10 updates a second, the extra ones are dropped and only the last one is applied: send the full state of the nodes that change. | Any terminal, own cards |
+| `collie ui close <id>` | Closes the card. | Any terminal, own cards |
+| `collie ui list` | Your open cards (the app sees all). | Any |
+| `collie ui event <seq>` | What you did on one of the agent's cards, by the number of its notice: node, action and the form's values. | Any terminal, own cards |
 
 ## Work log
 
@@ -151,7 +163,7 @@ CLI only. See [Factory](/docs/features/factory).
 | `collie factory doctor [--min 0-3]` | Scores the profile's layers (static, judge, verification, review, prose, guardrails) from 0 to 3; exit 1 below `--min` (default 1). | Any |
 | `collie factory verify [--area <a>]` | Runs the profile's verification scenarios (`factory.verification.scenarios`) in the sandbox and records them in `.collie/factory/verification-results.json`; exit 1 when one failed. `--area` runs only that area's and keeps the other results. | Any |
 | `collie factory bait list` / `collie factory bait report` | The catalog of known-bad changes and the capture rate per layer and persona. | Any |
-| `collie factory bait run <id> [--timeout <s>]` | Plants a check-fail bait in a disposable clone of the committed project and runs the gate on it (1 to 1800 s, default 900). Exit 0 caught, 1 got past, 2 pending: veto and guard baits need the review. Records the run in `.collie/factory/bait-results.json`. Proves only the mechanical judge. | App (your CLI, outside a Collie terminal) |
+| `collie factory bait run <id> [--timeout <s>]` | Plants a check-fail bait in a disposable clone of the committed project and runs the gate on it (1 to 1800 s, default 900). Exit 0 caught, 1 got past, 2 pending: veto and guard baits need the review. Run from inside a bay, it copies the paddock's HEAD, not the bay's. Records the run in `.collie/factory/bait-results.json`. Proves only the mechanical judge. | App (your CLI, outside a Collie terminal) |
 | `collie factory ratchet check\|update <name>` | A measure whose baseline only goes down. `check` exits 1 when it changed. | Any |
 | `collie factory ratchet raise <name> --reason <text>` | Raises the baseline, with a written reason (1 to 200 characters). | Any |
 
@@ -165,7 +177,6 @@ Rules and checks for agents outside a loop, from the `harness` section of `colli
 | `collie harness check gate\|smoke\|<area>` | Runs that check of the committed `collie-work.json` in your terminal's sandbox and records it for this terminal and tree state; `requireBefore` lets the command through only after a passing check on the same tree. Exit 1 when it fails. | Any terminal |
 | `collie harness doctor` | Checks your terminal's git hooks folder: present, readable, not writable, both scripts executable. Exit 1 on a problem. | Any terminal |
 | `collie harness init [--preset minimo\|estrito\|semgrep] [--print]` | Writes a ready-made `harness` section into this project's `collie-work.json` (`estrito` needs a `gate`); `--print` shows the file and writes nothing. Refused inside a Collie terminal. | App (your CLI) |
-| `collie harness adopt [--paddock … \| --terminal … \| --bay …] [--clear]` | The harness base becomes the one committed at HEAD now, even if looser. `--clear` deletes the base: the next read pins HEAD's. Owner only, through the admin channel (no button in the app yet). | You |
 
 ## Memory and lots
 
