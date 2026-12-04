@@ -55,7 +55,7 @@ export const harness: Post = {
               "**Cursor.** The Cursor plug-in adds `preToolUse`, which refuses like Claude's. Cursor has no end-of-turn hook: when the daemon sees it idle with changed files, it runs `turnEnd` and types the result as the next message (at most 3 per session), so `block` there counts as `advisory`.",
               "**Git.** The daemon writes `pre-commit` and `pre-push` hooks per terminal, outside the worktree (mode 0555), and points git at them through the terminal's environment, never `.git/config`. Your own repository hooks still run after them.",
               "**Evidence.** `collie harness check <name>` runs the committed check in the terminal's sandbox and records the result with a hash of the tree. Editing after the check asks for it again.",
-              "**Baseline.** The first harness a paddock reads is pinned outside the worktree. A HEAD as strict or stricter becomes the new base by itself; a looser one is ignored with a warning until the owner adopts it (`harness.adopt`, admin only; the app has no button for it yet).",
+              "**Committed.** The harness in force is the `collie-work.json` committed at the worktree's `HEAD`, read at every check: no pin, no adoption. A looser harness applies once it is committed; the brake is the commit, its review and the owner's push. A bay's landing is judged by the destination paddock's `HEAD`, never by the bay's own file.",
             ],
           },
         ],
@@ -74,7 +74,7 @@ export const harness: Post = {
               },
               {
                 title: "Commit the file",
-                body: "Nothing applies until `collie-work.json` is committed. A looser rule committed later only applies once the owner adopts the new base.",
+                body: "Nothing applies until `collie-work.json` is committed. From then on, each commit applies at once, stricter or looser.",
                 command: 'git add collie-work.json && git commit -m "harness"',
               },
               {
@@ -127,7 +127,7 @@ export const harness: Post = {
             items: [
               {
                 title: "Can the agent edit collie-work.json to get through?",
-                body: "No. It is protected by default, and the hooks read the committed version, not the working tree. A looser commit is ignored until the owner adopts it.",
+                body: "No. It is protected by default, and the hooks read the committed version, not the working tree. Committing a looser rule does loosen it: that commit is what you review before the push.",
               },
               {
                 title: "Does it slow every tool call?",
@@ -214,7 +214,7 @@ export const harness: Post = {
               "**Cursor.** O plug-in do Cursor acrescenta o `preToolUse`, que recusa como o do Claude. O Cursor não tem hook de fim de turno: quando o daemon o vê ocioso com arquivos alterados, roda o `turnEnd` e digita o resultado como a próxima mensagem (no máximo 3 por sessão), então `block` ali vale como `advisory`.",
               "**Git.** O daemon escreve hooks `pre-commit` e `pre-push` por terminal, fora da worktree (modo 0555), e aponta o git para eles pelo ambiente do terminal, nunca pelo `.git/config`. Os hooks do seu repositório continuam rodando depois.",
               "**Evidência.** `collie harness check <nome>` roda o check commitado no sandbox do terminal e grava o resultado com um hash da árvore. Editar depois do check pede de novo.",
-              "**Linha de base.** A primeira harness que um cercado lê fica fixada fora da worktree. Um HEAD igual ou mais estrito vira a base sozinho; um mais frouxo é ignorado com aviso até o dono adotá-lo (`harness.adopt`, só admin; o app ainda não tem botão para isso).",
+              "**Commitada.** A harness em vigor é o `collie-work.json` commitado no `HEAD` da worktree, lido a cada checagem: sem fixação, sem adoção. Uma harness mais frouxa vale assim que é commitada; o freio é o commit, a revisão dele e o push do dono. O pouso de uma baia é julgado pelo `HEAD` do cercado de destino, nunca pelo arquivo da própria baia.",
             ],
           },
         ],
@@ -233,7 +233,7 @@ export const harness: Post = {
               },
               {
                 title: "Commite o arquivo",
-                body: "Nada vale até o `collie-work.json` ser commitado. Uma regra mais frouxa commitada depois só vale quando o dono adota a nova base.",
+                body: "Nada vale até o `collie-work.json` ser commitado. Daí em diante, cada commit vale na hora, mais estrito ou mais frouxo.",
                 command: 'git add collie-work.json && git commit -m "harness"',
               },
               {
@@ -286,7 +286,7 @@ export const harness: Post = {
             items: [
               {
                 title: "O agente pode editar o collie-work.json para passar?",
-                body: "Não. Ele é protegido por padrão, e os hooks leem a versão commitada, não a árvore de trabalho. Um commit mais frouxo é ignorado até o dono adotá-lo.",
+                body: "Não. Ele é protegido por padrão, e os hooks leem a versão commitada, não a árvore de trabalho. Commitar uma regra mais frouxa afrouxa a regra: é esse commit que você revisa antes do push.",
               },
               {
                 title: "Isso deixa cada chamada de ferramenta lenta?",

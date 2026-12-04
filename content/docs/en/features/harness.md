@@ -59,7 +59,7 @@ tabs:
     body: "Refused. A tool call gets a refusal with the rule's message; a failing `turnEnd` blocks the Stop (at most 3 in a row, the 4th turn end passes); a failing `commit` or push exits 1."
 ```
 
-`guardrails.protectMode` sets what a hit of `protect` is: `block` by default. Below `block`, a protected file that differs from the base at the end of the turn is a warning with the file names.
+`guardrails.protectMode` sets what a hit of `protect` is: `block` by default. Below `block`, a protected file that differs from `HEAD` at the end of the turn is a warning with the file names.
 
 ## Built-in rules
 
@@ -75,7 +75,7 @@ Always on, outside the file, `block`. They exist so an agent cannot switch the g
 
 A shell command is split into segments (`&&`, `;`, `|`, `$(…)`, `sh -c`, `eval`, wrappers like `env`, `sudo`, `xargs`), each normalized (`git -C x push` → `git push`, `/usr/bin/git` → `git`) and matched with the glob. The most severe verdict wins; on a tie the first. What it cannot read (open quotes, a dynamic command word, too deep or too long, control characters) fails closed: with a `block` rule in the file the command is refused naming it, without one it is an `ask`.
 
-`protect` follows the real target: relative, `~`, `../`, `cd` and symlinks, in any case, and also looks at the result: at the end of the turn it compares the protected files by content with the base, whoever wrote them.
+`protect` follows the real target: relative, `~`, `../`, `cd` and symlinks, in any case, and also looks at the result: at the end of the turn it compares the protected files by content with `HEAD`, whoever wrote them.
 
 ## Where it is enforced
 
@@ -88,24 +88,21 @@ A shell command is split into segments (`&&`, `;`, `|`, `$(…)`, `sh -c`, `eval
 
 The git hooks cover every terminal of the paddock, agent or shell: the daemon gives each terminal a read-only folder with `pre-commit` and `pre-push` through `GIT_CONFIG_*` environment variables, never in `.git/config`. `pre-commit` runs `commit`; `pre-push` demands the `requireBefore` check on the commit that goes out (deleting a remote branch owes none). After they pass, the repository's own hook runs. Terminals that a running loop runs are left alone: the loop has its own gate. The Shepherd, summoned workers and your own terminals stay under the harness. Details in [Agent hooks](/docs/internals/agent-hooks).
 
-## The base
+## The committed harness
 
-A paddock's agent can move `HEAD` and edit the file, so "what `HEAD` says now" is not the rule. Each paddock keeps a **base**: the first readable harness seen there and the commit it came from, in the daemon's folder, outside the worktree.
+The harness in force is the `collie-work.json` committed at the `HEAD` of the terminal's worktree: the bay's for a bay terminal, the paddock's for the others. It is read at every check, and nothing is kept outside the worktree: no base, no pin, no adoption.
 
 ```steps
 items:
-  - title: HEAD at least as strict
-    result: "Every rule kept at the same or a stricter mode, every `protect`, `deny` and `requireBefore` still there, commands unchanged. It replaces the base by itself."
-  - title: HEAD looser
-    result: "Rule gone, mode lowered, command changed, no harness, no file or unreadable. Ignored: the base applies, with a warning."
-  - title: Only the owner loosens it
-    command: collie harness adopt --paddock <id>
-    result: "Admin token, refused inside a Collie terminal. `--clear` drops the base (the repository's too); the next read pins `HEAD`'s."
+  - title: Edited, not committed
+    result: "Changes nothing. The hooks read the commit, so an agent cannot loosen a rule by editing the file."
+  - title: Committed
+    result: "Applies at once, stricter or looser. A `HEAD` with no `harness` section has no rules. The brake on a looser harness is the commit itself: its diff, the review and your review before the push."
+  - title: Landing a bay
+    result: "Judged by the harness at the destination paddock's `HEAD`, never by the bay's own file: a bay cannot loosen the rule that judges it."
 ```
 
-Inheritance: a new paddock starts from the repository's base (the first harness read anywhere in it), never from the branch its creator is on; a paddock created from a clone takes its creator's base, and the warning says "inherited from" it. A bay (a work lane inside a paddock) gets a frozen copy of its paddock's base when it is created and keeps its own.
-
-For `protect`, the base also holds the protected files' content. A file that differs is `protectMode`'s case; one that equals the tip of the base branch or its merge-base with `HEAD` only warns "the base moved", so the owner merging a change never blocks the agent.
+For `protect`, the reference is the protected files' content at `HEAD`. A protected file changed in the working tree is `protectMode`'s case, and the message says how to restore it: `git checkout HEAD -- <file>`. A committed change is no longer a change. A file equal to the tip of the base branch, or to its merge-base with `HEAD`, is accepted, so the owner merging a change never blocks the agent.
 
 ## Commands
 
@@ -113,7 +110,7 @@ For `protect`, the base also holds the protected files' content. A file that dif
 collie harness explain "git push origin main"
 ```
 
-Reads the committed harness (the base) and says what the command would hit, without running it. Any terminal may ask; the MCP tool is `harness_explain`. The text lines are in Portuguese:
+Reads the committed harness and says what the command would hit, without running it. Any terminal may ask; the MCP tool is `harness_explain`. The text lines are in Portuguese:
 
 ```text
 comando: git push origin main

@@ -203,8 +203,8 @@ items:
     result: Taxa de captura por camada e por persona, as iscas que passaram e o que custaram.
 ```
 
-O `bait run` prova só o **juiz mecânico**, o `gate` do projeto. Ele clona o que está commitado (nunca a sua árvore; de uma
-worktree ligada, precisa da base de harness adotada do repositório) numa pasta que sempre remove, lê o gate da cópia
+O `bait run` prova só o **juiz mecânico**, o `gate` do projeto. Ele clona o que está commitado (nunca a sua árvore; rodado de
+dentro de uma baia, copia o `HEAD` do cercado, não o da baia) numa pasta que sempre remove, lê o gate da cópia
 **antes** de aplicar o patch (uma isca não escolhe o próprio juiz) e roda o gate primeiro na cópia limpa: se ele já falha
 ali, a resposta é "inconclusivo" e nada é gravado. Depois aplica o patch e roda o gate de novo, offline, no sandbox
 estrito, por no máximo `--timeout` segundos (1 a 1800, padrão 900). Um gate que falha, ou que trava além do timeout, é

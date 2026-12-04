@@ -5,7 +5,7 @@ description: "The per-project file that sets the loop's gate, the check areas, t
 
 `collie-work.json` is an optional file at the root of a project. It gives the [loop](/docs/features/loop) its defaults (the gate and the pre-check), names test commands so tasks can be checked by area, sets how [fields](/docs/features/fields) behave, holds the [harness](/docs/features/harness) rules for work outside a loop and the [factory](/docs/features/factory) profile. Without it, every command behaves as if it were not there.
 
-Commit it. The loop, the harness and the landing read the version in the commit (`HEAD`), never your working tree, so the agents they judge cannot change the rules by editing the file. The harness goes further: it keeps a [base](/docs/features/harness#the-base) a looser commit cannot replace.
+Commit it. The loop, the harness and the landing read the version in the commit (`HEAD`), never your working tree, so the agents they judge cannot change the rules by editing the file. For the harness, a commit applies at once, looser or not: see [The committed harness](/docs/features/harness#the-committed-harness).
 
 ## Example
 
@@ -256,5 +256,5 @@ items:
 
 - [Loop](/docs/features/loop): what the gate and the check judge.
 - [Factory](/docs/features/factory): the doctor, review and auto-land.
-- [Harness](/docs/features/harness): the layers, modes and base behind the `harness` key.
+- [Harness](/docs/features/harness): the layers and modes behind the `harness` key.
 - [CLI reference](/docs/reference/cli): `work run`, `work task add`, `work config`.

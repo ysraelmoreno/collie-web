@@ -61,7 +61,7 @@ The rest only report to the daemon.
 
 ## The harness hooks
 
-The [harness](/docs/features/harness) rules of `collie-work.json` reach an agent through three doors, and all of them ask the daemon, which reads the committed file and the paddock's base. The hook only carries the payload to the socket (`guard.hook`); the daemon decides, and answers `{kind, text?}`.
+The [harness](/docs/features/harness) rules of `collie-work.json` reach an agent through three doors, and all of them ask the daemon, which reads the file committed at the `HEAD` of the terminal's worktree. The hook only carries the payload to the socket (`guard.hook`); the daemon decides, and answers `{kind, text?}`.
 
 | Door | Hook | What it does |
 |---|---|---|

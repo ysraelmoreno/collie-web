@@ -5,7 +5,7 @@ description: "O arquivo do projeto que define o portão do laço, as áreas de c
 
 O `collie-work.json` é um arquivo opcional na raiz de um projeto. Ele dá ao [laço](/pt/docs/features/loop) os seus padrões (o portão e o pré-check), dá nome a comandos de teste para que as tarefas sejam checadas por área, define como os [fields](/pt/docs/features/fields) se comportam, guarda as regras da [harness](/pt/docs/features/harness) para o trabalho fora de um laço e o perfil da [fábrica](/pt/docs/features/factory). Sem ele, todo comando funciona como se ele não existisse.
 
-Commite o arquivo. O laço, a harness e o landing leem a versão do commit (`HEAD`), nunca a sua árvore de trabalho, para que os agentes que eles julgam não mudem as regras editando o arquivo. A harness vai além: ela guarda uma [base](/pt/docs/features/harness#a-base) que um commit mais frouxo não troca.
+Commite o arquivo. O laço, a harness e o landing leem a versão do commit (`HEAD`), nunca a sua árvore de trabalho, para que os agentes que eles julgam não mudem as regras editando o arquivo. Na harness, um commit vale na hora, mais frouxo ou não: veja [A harness commitada](/pt/docs/features/harness#a-harness-commitada).
 
 ## Exemplo
 
@@ -256,5 +256,5 @@ Em `docs/fabrica/modelos/`, no repositório do Collie, há perfis para Swift, No
 
 - [Laço](/pt/docs/features/loop): o que o portão e o check julgam.
 - [Fábrica](/pt/docs/features/factory): o doutor, a revisão e o auto-land.
-- [Harness](/pt/docs/features/harness): as camadas, os modos e a base por trás da chave `harness`.
+- [Harness](/pt/docs/features/harness): as camadas e os modos por trás da chave `harness`.
 - [Referência da CLI](/pt/docs/reference/cli): `work run`, `work task add`, `work config`.

@@ -59,7 +59,7 @@ tabs:
     body: "Recusado. Uma chamada de ferramenta recebe a recusa com a mensagem da regra; um `turnEnd` que falha bloqueia o Stop (no máximo 3 seguidos, o 4º fim de turno passa); um `commit` ou push que falha sai com 1."
 ```
 
-`guardrails.protectMode` define o que é uma batida de `protect`: `block` por padrão. Abaixo de `block`, um arquivo protegido que difere da base no fim do turno vira um aviso com os nomes.
+`guardrails.protectMode` define o que é uma batida de `protect`: `block` por padrão. Abaixo de `block`, um arquivo protegido que difere do `HEAD` no fim do turno vira um aviso com os nomes.
 
 ## Regras embutidas
 
@@ -75,7 +75,7 @@ Sempre ligadas, fora do arquivo, `block`. Existem para o agente não conseguir d
 
 Um comando de shell é dividido em segmentos (`&&`, `;`, `|`, `$(…)`, `sh -c`, `eval`, wrappers como `env`, `sudo`, `xargs`), cada um normalizado (`git -C x push` → `git push`, `/usr/bin/git` → `git`) e comparado com o glob. Vale o veredito mais severo; num empate, o primeiro. O que ele não consegue ler (aspas abertas, palavra de comando dinâmica, fundo ou longo demais, caracteres de controle) falha fechado: com uma regra `block` no arquivo o comando é recusado citando-a; sem uma, vira um `ask`.
 
-O `protect` segue o alvo real: relativo, `~`, `../`, `cd` e links simbólicos, em qualquer caixa, e olha também o resultado: no fim do turno ele compara o conteúdo dos arquivos protegidos com a base, quem quer que os tenha escrito.
+O `protect` segue o alvo real: relativo, `~`, `../`, `cd` e links simbólicos, em qualquer caixa, e olha também o resultado: no fim do turno ele compara o conteúdo dos arquivos protegidos com o `HEAD`, quem quer que os tenha escrito.
 
 ## Onde é aplicada
 
@@ -88,24 +88,21 @@ O `protect` segue o alvo real: relativo, `~`, `../`, `cd` e links simbólicos, e
 
 Os hooks de git cobrem todo terminal do cercado, agente ou shell: o daemon dá a cada terminal uma pasta somente leitura com `pre-commit` e `pre-push` por variáveis de ambiente `GIT_CONFIG_*`, nunca no `.git/config`. O `pre-commit` roda o `commit`; o `pre-push` exige o check do `requireBefore` no commit que sai (apagar uma branch remota não deve nenhum). Depois que passam, roda o hook do próprio repositório. Terminais que um laço em andamento conduz ficam de fora: o laço tem o seu portão. O Pastor, os trabalhadores convocados e os seus terminais continuam sob a harness. Detalhes em [Ganchos dos agentes](/pt/docs/internals/agent-hooks).
 
-## A base
+## A harness commitada
 
-O agente de um cercado pode mover o `HEAD` e editar o arquivo, então "o que o `HEAD` diz agora" não é a regra. Cada cercado guarda uma **base**: a primeira harness legível vista ali e o commit de onde veio, na pasta do daemon, fora da worktree.
+A harness em vigor é o `collie-work.json` commitado no `HEAD` da worktree do terminal: o da baia, para um terminal de baia; o do cercado, para os outros. Ela é lida a cada checagem, e nada fica guardado fora da worktree: sem base, sem fixação, sem adoção.
 
 ```steps
 items:
-  - title: HEAD ao menos tão estrito
-    result: "Toda regra mantida no mesmo modo ou num mais estrito, todo `protect`, `deny` e `requireBefore` ainda lá, comandos iguais. Ele troca a base sozinho."
-  - title: HEAD mais frouxo
-    result: "Regra sumiu, modo baixou, comando mudou, sem harness, sem arquivo ou ilegível. Ignorado: a base vale, com um aviso."
-  - title: Só o dono afrouxa
-    command: collie harness adopt --paddock <id>
-    result: "Token de admin, recusado dentro de um terminal do Collie. `--clear` apaga a base (a do repositório também); a próxima leitura fixa a do `HEAD`."
+  - title: Editado, sem commit
+    result: "Não muda nada. Os hooks leem o commit, então um agente não afrouxa uma regra editando o arquivo."
+  - title: Commitado
+    result: "Vale na hora, mais estrito ou mais frouxo. Um `HEAD` sem a seção `harness` não tem regras. O freio de uma harness mais frouxa é o próprio commit: o diff, a revisão e a sua revisão antes do push."
+  - title: Pouso de uma baia
+    result: "Julgado pela harness do `HEAD` do cercado de destino, nunca pelo arquivo da própria baia: uma baia não afrouxa a regra que a julga."
 ```
 
-Herança: um cercado novo parte da base do repositório (a primeira harness lida em qualquer lugar dele), nunca da branch em que o criador está; um cercado criado a partir de um clone toma a base do criador, e o aviso diz "herdado de" ele. Uma baia (uma raia de trabalho dentro de um cercado) recebe uma cópia congelada da base do cercado quando é criada e passa a ter a sua.
-
-Para o `protect`, a base guarda também o conteúdo dos arquivos protegidos. Um arquivo que difere é o caso do `protectMode`; um que é igual à ponta da branch base ou ao merge-base dela com o `HEAD` só avisa "a base mudou", então o dono que faz merge de uma mudança nunca bloqueia o agente.
+Para o `protect`, a referência é o conteúdo dos arquivos protegidos no `HEAD`. Um arquivo protegido alterado na árvore de trabalho é o caso do `protectMode`, e a mensagem diz como restaurar: `git checkout HEAD -- <arquivo>`. Uma mudança commitada deixa de ser mudança. Um arquivo igual à ponta da branch base, ou ao merge-base dela com o `HEAD`, é aceito, então o dono que faz merge de uma mudança nunca bloqueia o agente.
 
 ## Comandos
 
@@ -113,7 +110,7 @@ Para o `protect`, a base guarda também o conteúdo dos arquivos protegidos. Um 
 collie harness explain "git push origin main"
 ```
 
-Lê a harness commitada (a base) e diz no que o comando bateria, sem rodá-lo. Qualquer terminal pode perguntar; a ferramenta MCP é `harness_explain`:
+Lê a harness commitada e diz no que o comando bateria, sem rodá-lo. Qualquer terminal pode perguntar; a ferramenta MCP é `harness_explain`:
 
 ```text
 comando: git push origin main

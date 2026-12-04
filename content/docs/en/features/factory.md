@@ -203,7 +203,7 @@ items:
 ```
 
 `bait run` proves only the **mechanical judge**, the project's `gate`. It clones the committed project (never your
-working tree; from a linked worktree it needs the repository's adopted harness base) into a folder it always removes,
+working tree; run from inside a bay, it copies the paddock's `HEAD`, not the bay's) into a folder it always removes,
 reads the gate from the clone **before** applying the patch (a bait cannot choose its own judge), and runs the gate
 first on the clean copy: if that already fails, the answer is "inconclusive" and nothing is recorded. Then it applies the
 patch and runs the gate again, offline, in the strict sandbox, for at most `--timeout` seconds (1 to 1800, default 900).

@@ -61,7 +61,7 @@ Os outros só avisam o daemon.
 
 ## Os ganchos da harness
 
-As regras da [harness](/pt/docs/features/harness) do `collie-work.json` chegam a um agente por três portas, e todas perguntam ao daemon, que lê o arquivo commitado e a base do cercado. O gancho só leva a entrada ao socket (`guard.hook`); o daemon decide e responde `{kind, text?}`.
+As regras da [harness](/pt/docs/features/harness) do `collie-work.json` chegam a um agente por três portas, e todas perguntam ao daemon, que lê o arquivo commitado no `HEAD` da worktree do terminal. O gancho só leva a entrada ao socket (`guard.hook`); o daemon decide e responde `{kind, text?}`.
 
 | Porta | Gancho | O que faz |
 |---|---|---|
