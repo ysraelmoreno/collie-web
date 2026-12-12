@@ -1,11 +1,11 @@
 ---
 title: "CLI"
-description: "Every collie command of Collie 1.1.0, by group, with who may run it."
+description: "Every collie command of Collie 1.2.0, by group, with who may run it."
 ---
 
 `collie` is the command line that agents and you use to talk to the [daemon](/docs/internals/daemon-and-socket). Inside a Collie terminal it is first on `PATH` and already carries the terminal's token. Most commands are also MCP tools for Claude terminals, named with `_` instead of spaces (`collie work status` is `work_status`).
 
-This page lists the commands of Collie 1.1.0. The CLI's own help is the source of every flag: `collie --help`, `collie <group> --help`, `collie <command> --help`.
+This page lists the commands of Collie 1.2.0. The CLI's own help is the source of every flag: `collie --help`, `collie <group> --help`, `collie <command> --help`.
 
 ## Conventions
 
@@ -42,13 +42,13 @@ Errors go to stderr prefixed with `collie: `. A command the daemon does not know
 | `collie model <target> <model> [--wait] [--timeout <s>]` | Switches a Claude agent's model (`opus`, `sonnet`, `haiku` or an id). | Any, on a leashed target |
 | `collie open [<url-or-app>] [--app <app>]` | Opens an http(s) or mailto URL, or an app: the sandbox's `open`. CLI only. | Any |
 | `collie events [--since <n>] [--panel <panel>]` | Recent plug-in events from the panels you reach. | Any |
-| `collie summon <name> [--preset …] [--model …] [--cwd …] [--paddock …] [--shepherd] [--field \| --no-field \| --bay <name>] [--net] [--connect <a,b>] [<prompt>…]` | Starts an agent leashed to you. Without `--preset` it gets yours. | Shepherd |
+| `collie summon <name> [--preset …] [--model …] [--cwd …] [--paddock …] [--shepherd] [--field \| --no-field \| --bay <name>] [--net] [--connect <a,b>] [--rules <md> \| --rules-file <path>] [--no-project-rules] [<prompt>…]` | Starts an agent leashed to you. Without `--preset` it gets yours. | Shepherd |
 | `collie dismiss <target>` | Ends an agent leashed to you (a sub-Shepherd with everything it summoned). | Shepherd |
 | `collie leash <a> <b>` / `collie unleash <a> <b>` | Leashes or unleashes two agents both leashed to you. | Shepherd |
 | `collie leash request <target> [--reason …]` | Asks you for a leash: a card in the app. | Shepherd |
 | `collie notify <message>…` | A notification to the user (up to 2000 characters). | Shepherd |
 
-`summon --shepherd` makes a sub-Shepherd (up to 6 terminals of its own, depth 2). `--bay <name>` puts the agent in that [bay](/docs/features/bays) of your paddock (sandboxed agents only; no `--field`, `--paddock` or `--cwd`). `--net` captures the agent's own HTTP(S): a proxy and CA only in its environment, target `term:<id>`; it may mock its own calls with `network rule-add`. See [Shepherd and terminals](/docs/concepts/shepherd-and-terminals) and [Network](/docs/features/network).
+`summon --shepherd` makes a sub-Shepherd (up to 6 terminals of its own, depth 2). `--bay <name>` puts the agent in that [bay](/docs/features/bays) of your paddock (sandboxed agents only; no `--field`, `--paddock` or `--cwd`). `--net` captures the agent's own HTTP(S): a proxy and CA only in its environment, target `term:<id>`; it may mock its own calls with `network rule-add`. `--rules` gives the agent its own markdown rules (`--rules-file` reads them from a file inside your project), applied at its launch; it never sees yours. `--no-project-rules` leaves out the project's rules (the paddock's Rules.md and the repo's `.collie/rules.md`). See [Shepherd and terminals](/docs/concepts/shepherd-and-terminals) and [Network](/docs/features/network).
 
 ## Fields
 

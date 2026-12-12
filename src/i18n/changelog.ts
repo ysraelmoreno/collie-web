@@ -182,6 +182,59 @@ const en: ChangelogCopy = {
   },
   releases: [
     {
+      v: "1.2.0",
+      date: "2026-12-12",
+      headline: "Ask Collie in plain words, rules per terminal and a device screen straight from the simulator.",
+      highlights: [
+        {
+          area: "app",
+          title: "Ask Collie",
+          body: "`⌘P` opens the palette; text that starts with `@` is a request to Collie. Write what you want (open paddocks for these repositories, an agent in each, this task for each one) and Collie turns it into a plan you see first. Nothing is created until you press `↩` again; then it creates the paddocks, opens the agents and hands each one its first task. No deleting, landing or pushing from here.",
+        },
+        {
+          area: "agents",
+          title: "Rules.md per terminal",
+          body: "Write in markdown how an agent should act, once, when you create the terminal (Advanced section), with the paddock's own rules and an optional `.collie/rules.md` in the repo added on top. Nothing goes to git, and a sandboxed agent cannot edit its terminal's rules. Claude, Codex and Cursor each get them their own way, at launch. A Shepherd hands a new agent its rules with `collie summon --rules`, and it never sees the Shepherd's. Herds carry each terminal's rules.",
+          cmd: {
+            prompt: "Open a reviewer that only comments, never edits",
+            command: "collie summon reviewer --rules \"…\"",
+          },
+        },
+        {
+          area: "devices",
+          title: "Embedded device, no video",
+          body: "The iOS simulator panel draws the simulator's own surface and touches it live (down, move, up); the Android emulator panel shows the emulator's frames the same way and sends it touches and keys directly. The agent's `device tap`, `swipe` and `key` take the same path. If the embedded path fails, the panel falls back (`axe` on iOS; gRPC, then scrcpy on Android), and the footer names the active path.",
+        },
+      ],
+      items: [
+        {
+          k: "new",
+          area: "agents",
+          t: "`collie_api` gives an agent Collie's commands as a typed TypeScript API, on demand. `collie_run` runs the agent's JavaScript against a closed list of read commands, so several reads chain in one call and only the result reaches the context. The script has no network, files, timers or environment, every call goes through the same permissions as the tools, and a run stops at 20 s, 50 calls or 64 KB of output. Only in a Collie terminal.",
+        },
+        {
+          k: "imp",
+          area: "devices",
+          t: "With the embedded path, the simulator watcher calls `simctl list` every 15 s instead of every 2 s, and never with no iOS panel open.",
+        },
+        {
+          k: "fix",
+          area: "loop",
+          t: "A forced `work stop` now discards its own attempt. The attempt's agent, still in its turn, counted as someone else working, so unverified commits stayed on the branch.",
+        },
+        {
+          k: "fix",
+          area: "harness",
+          t: "The tool hook waits up to 18 s for the daemon instead of 3 s, so a loaded machine no longer refuses ordinary tool calls.",
+        },
+        {
+          k: "fix",
+          area: "harness",
+          t: "Reading `git config core.hooksPath` is no longer blocked like a write. Writing it is still blocked.",
+        },
+      ],
+    },
+    {
       v: "1.1.0",
       date: "2026-12-03",
       headline: "Agent cards, a first-use AI setup and a landing that says what is missing.",
@@ -1227,6 +1280,59 @@ const pt: ChangelogCopy = {
     ],
   },
   releases: [
+    {
+      v: "1.2.0",
+      date: "2026-12-12",
+      headline: "Peça ao Collie em texto livre, regras por terminal e a tela do dispositivo direto do simulador.",
+      highlights: [
+        {
+          area: "app",
+          title: "Pedir ao Collie",
+          body: "`⌘P` abre a paleta; texto que começa com `@` é um pedido ao Collie. Escreva o que quer (abrir cercados para estes repositórios, um agente em cada, esta tarefa para cada um) e o Collie monta um plano que você vê antes. Nada é criado até o segundo `↩`; aí ele cria os cercados, abre os agentes e entrega a cada um a primeira tarefa. Daqui não se apaga, pousa nem faz push.",
+        },
+        {
+          area: "agents",
+          title: "Rules.md por terminal",
+          body: "Escreva em markdown como um agente deve agir, uma vez, ao criar o terminal (seção Avançado), somando as regras do cercado e um `.collie/rules.md` opcional no repositório. Nada vai para o git, e um agente no sandbox não altera as regras do próprio terminal. Claude, Codex e Cursor recebem as regras cada um do seu jeito, no launch. Um Pastor passa regras a um agente novo com `collie summon --rules`, e ele nunca vê as do Pastor. Os rebanhos levam as regras de cada terminal.",
+          cmd: {
+            prompt: "Abra um revisor que só comenta, nunca edita",
+            command: "collie summon revisor --rules \"…\"",
+          },
+        },
+        {
+          area: "devices",
+          title: "Dispositivo embutido, sem vídeo",
+          body: "O painel do simulador iOS desenha a superfície do próprio simulador e toca nela ao vivo (descer, mover, subir); o painel do emulador Android mostra os quadros do emulador do mesmo jeito e manda toques e teclas direto para ele. O `device tap`, `swipe` e `key` do agente seguem o mesmo caminho. Se o caminho embutido falha, o painel recua (`axe` no iOS; gRPC e depois scrcpy no Android), e o rodapé diz o caminho ativo.",
+        },
+      ],
+      items: [
+        {
+          k: "new",
+          area: "agents",
+          t: "`collie_api` dá ao agente os comandos do Collie como uma API TypeScript tipada, sob demanda. `collie_run` roda o JavaScript do agente sobre uma lista fechada de comandos de leitura, então várias leituras se encadeiam numa chamada e só o resultado chega ao contexto. O script não tem rede, arquivos, timers nem ambiente, cada chamada passa pelas mesmas permissões das ferramentas, e uma execução para em 20 s, 50 chamadas ou 64 KB de saída. Só num terminal do Collie.",
+        },
+        {
+          k: "imp",
+          area: "devices",
+          t: "Com o caminho embutido, o observador do simulador chama `simctl list` a cada 15 s em vez de 2 s, e nunca sem um painel iOS aberto.",
+        },
+        {
+          k: "fix",
+          area: "loop",
+          t: "Um `work stop` forçado agora descarta a própria tentativa. O agente da tentativa, ainda no turno, contava como outra pessoa trabalhando, e commits não verificados ficavam no branch.",
+        },
+        {
+          k: "fix",
+          area: "harness",
+          t: "O hook de ferramentas espera o daemon por até 18 s em vez de 3 s, então uma máquina carregada não recusa mais chamadas comuns.",
+        },
+        {
+          k: "fix",
+          area: "harness",
+          t: "Ler `git config core.hooksPath` não é mais bloqueado como uma escrita. Escrever continua bloqueado.",
+        },
+      ],
+    },
     {
       v: "1.1.0",
       date: "2026-12-03",
