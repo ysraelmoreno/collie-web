@@ -182,6 +182,29 @@ const en: ChangelogCopy = {
   },
   releases: [
     {
+      v: "1.2.1",
+      date: "2026-12-14",
+      headline: "Terminals come back after a restart, each in its own conversation.",
+      highlights: [],
+      items: [
+        {
+          k: "new",
+          area: "agents",
+          t: "After the service restarts, the terminals that were running reopen by themselves, each with its own agent and conversation (Claude, Codex and Cursor). A terminal that ended by itself stays closed.",
+        },
+        {
+          k: "imp",
+          area: "agents",
+          t: "A terminal's Restart, and the batch restart, resume its conversation instead of starting a new one. On the first update to 1.2.1 you still click Restart once in each terminal, and only a Claude alone in its folder gets its conversation back; for the others, use `/resume` in Claude.",
+        },
+        {
+          k: "fix",
+          area: "bays",
+          t: "A Shepherd that lives in a bay delegates into that bay by default; `--cwd`, `--field` or another paddock say otherwise. Before, the agent it summoned started in the paddock's base.",
+        },
+      ],
+    },
+    {
       v: "1.2.0",
       date: "2026-12-12",
       headline: "Ask Collie in plain words, rules per terminal and a device screen straight from the simulator.",
@@ -1280,6 +1303,29 @@ const pt: ChangelogCopy = {
     ],
   },
   releases: [
+    {
+      v: "1.2.1",
+      date: "2026-12-14",
+      headline: "Os terminais voltam depois de um reinício, cada um na própria conversa.",
+      highlights: [],
+      items: [
+        {
+          k: "new",
+          area: "agents",
+          t: "Depois que o serviço reinicia, os terminais que estavam rodando reabrem sozinhos, cada um com o próprio agente e a própria conversa (Claude, Codex e Cursor). Um terminal que terminou sozinho continua fechado.",
+        },
+        {
+          k: "imp",
+          area: "agents",
+          t: "O Reiniciar de um terminal, e o reinício em lote, retomam a conversa em vez de abrir outra. No primeiro update para a 1.2.1 ainda é preciso clicar em Reiniciar uma vez em cada terminal, e só um Claude sozinho na pasta recupera a conversa; para os demais, use `/resume` no Claude.",
+        },
+        {
+          k: "fix",
+          area: "bays",
+          t: "Um Pastor que vive numa baia delega para essa baia por padrão; `--cwd`, `--field` ou outro cercado dizem o contrário. Antes, o agente que ele chamava começava na base do cercado.",
+        },
+      ],
+    },
     {
       v: "1.2.0",
       date: "2026-12-12",

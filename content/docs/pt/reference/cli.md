@@ -1,11 +1,11 @@
 ---
 title: "CLI"
-description: "Todos os comandos do collie da v1.2.0, por grupo, com quem pode rodar cada um."
+description: "Todos os comandos do collie da v1.2.1, por grupo, com quem pode rodar cada um."
 ---
 
 O `collie` é a linha de comando que os agentes e você usam para falar com o [daemon](/pt/docs/internals/daemon-and-socket). Dentro de um terminal do Collie ele vem primeiro no `PATH` e já leva o token do terminal. A maioria dos comandos também é ferramenta MCP nos terminais Claude, com `_` no lugar dos espaços (`collie work status` é `work_status`).
 
-Esta página lista os comandos da v1.2.0. A ajuda da própria CLI é a fonte de cada flag: `collie --help`, `collie <grupo> --help`, `collie <comando> --help`.
+Esta página lista os comandos da v1.2.1. A ajuda da própria CLI é a fonte de cada flag: `collie --help`, `collie <grupo> --help`, `collie <comando> --help`.
 
 ## Convenções
 
@@ -48,7 +48,7 @@ Os erros vão para o stderr com o prefixo `collie: `. Um comando que o daemon ai
 | `collie leash request <alvo> [--reason …]` | Pede uma guia a você: um cartão no app. | Pastor |
 | `collie notify <mensagem>…` | Uma notificação ao usuário (até 2000 caracteres). | Pastor |
 
-`summon --shepherd` cria um sub-Pastor (até 6 terminais próprios, profundidade 2). `--bay <nome>` põe o agente nessa [baia](/pt/docs/features/bays) do seu cercado (só agentes no sandbox; sem `--field`, `--paddock` nem `--cwd`). `--net` captura o HTTP(S) do próprio agente: proxy e CA só no ambiente dele, alvo `term:<id>`; ele pode simular as próprias chamadas com `network rule-add`. `--rules` dá ao agente as próprias regras em markdown (`--rules-file` as lê de um arquivo dentro do seu projeto), aplicadas no launch dele; ele nunca vê as suas. `--no-project-rules` deixa de fora as regras do projeto (o Rules.md do cercado e o `.collie/rules.md` do repositório). Veja [Pastor e terminais](/pt/docs/concepts/shepherd-and-terminals) e [Rede](/pt/docs/features/network).
+`summon --shepherd` cria um sub-Pastor (até 6 terminais próprios, profundidade 2). `--bay <nome>` põe o agente nessa [baia](/pt/docs/features/bays) do seu cercado (só agentes no sandbox; sem `--field`, `--paddock` nem `--cwd`); um Pastor que vive numa baia delega para ela por padrão. `--net` captura o HTTP(S) do próprio agente: proxy e CA só no ambiente dele, alvo `term:<id>`; ele pode simular as próprias chamadas com `network rule-add`. `--rules` dá ao agente as próprias regras em markdown (`--rules-file` as lê de um arquivo dentro do seu projeto), aplicadas no launch dele; ele nunca vê as suas. `--no-project-rules` deixa de fora as regras do projeto (o Rules.md do cercado e o `.collie/rules.md` do repositório). Veja [Pastor e terminais](/pt/docs/concepts/shepherd-and-terminals) e [Rede](/pt/docs/features/network).
 
 ## Fields
 
