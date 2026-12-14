@@ -182,6 +182,19 @@ const en: ChangelogCopy = {
   },
   releases: [
     {
+      v: "1.2.2",
+      date: "2026-12-14",
+      headline: "A device screen service that fails no longer closes the app.",
+      highlights: [],
+      items: [
+        {
+          k: "fix",
+          area: "devices",
+          t: "Opening an iOS device, or the Android emulator's embedded screen, could close the app when the screen service did not respond. The panel now moves to its fallback video instead (`axe` on iOS; gRPC, then scrcpy on Android). Why that service fails is not known yet, so where it failed, the panel still shows the fallback.",
+        },
+      ],
+    },
+    {
       v: "1.2.1",
       date: "2026-12-14",
       headline: "Terminals come back after a restart, each in its own conversation.",
@@ -1303,6 +1316,19 @@ const pt: ChangelogCopy = {
     ],
   },
   releases: [
+    {
+      v: "1.2.2",
+      date: "2026-12-14",
+      headline: "Um serviço de tela do dispositivo que falha não fecha mais o app.",
+      highlights: [],
+      items: [
+        {
+          k: "fix",
+          area: "devices",
+          t: "Abrir um dispositivo iOS, ou a tela embutida do emulador Android, podia fechar o app quando o serviço de tela não respondia. Agora o painel passa para o vídeo alternativo (`axe` no iOS; gRPC e depois scrcpy no Android). A causa da falha desse serviço ainda não é conhecida, então onde ele falhava o painel continua no vídeo alternativo.",
+        },
+      ],
+    },
     {
       v: "1.2.1",
       date: "2026-12-14",
