@@ -1,5 +1,5 @@
 import { getDictionary, type Locale } from "@/i18n";
-import { CopyButton } from "./CopyButton";
+import { Terminal } from "./Terminal";
 import { Container, Eyebrow, H2, Lead } from "./ui";
 
 export function BuildIt({ locale }: { locale: Locale }) {
@@ -18,35 +18,12 @@ export function BuildIt({ locale }: { locale: Locale }) {
           <Lead>{b.body}</Lead>
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <div className="overflow-hidden rounded-md border border-border bg-surface font-mono">
-            <div className="flex items-center justify-between bg-surface-2 px-4 py-[10px]">
-              <span className="text-xs leading-[22px] text-text-secondary">
-                {b.terminal}
-              </span>
-              <CopyButton
-                text={b.commands.join("\n")}
-                idle={t.copy.idle}
-                done={t.copy.done}
-              />
-            </div>
-            <pre
-              tabIndex={0}
-              role="region"
-              aria-label={b.commandsLabel}
-              className="overflow-x-auto p-5 text-sm focus-visible:-outline-offset-2 leading-[22px] text-fg"
-            >
-              <code>
-                {b.commands.map((cmd) => (
-                  <span key={cmd} className="block">
-                    <span aria-hidden="true" className="select-none">
-                      ${" "}
-                    </span>
-                    {cmd}
-                  </span>
-                ))}
-              </code>
-            </pre>
-          </div>
+          <Terminal
+            label={b.terminal}
+            commands={b.commands}
+            commandsLabel={b.commandsLabel}
+            copy={t.copy}
+          />
           <p className="font-mono text-xs leading-[19px] text-muted">
             {b.note}
           </p>

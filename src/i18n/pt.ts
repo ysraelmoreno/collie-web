@@ -164,6 +164,15 @@ export const pt: Dictionary = {
       "Abra o Collie a partir de /Applications. O daemon collied só roda com o app lá.",
     ],
     requirements: "Requer macOS 15 ou mais recente, num Mac com Apple silicon.",
+    brewLabel: "Ou com Homebrew",
+    brewCommands: [
+      "brew tap ysraelmoreno/collie",
+      "brew trust --cask ysraelmoreno/collie/collie",
+      "brew install --cask ysraelmoreno/collie/collie",
+    ],
+    brewCommandsLabel: "Comandos do Homebrew",
+    brewNote:
+      "O Homebrew instala pelo tap próprio do Collie (ysraelmoreno/homebrew-collie), não pelo catálogo oficial do Homebrew; rode os três comandos. Nos dois casos, o app se atualiza sozinho.",
   },
   build: {
     eyebrow: "COMPILE",

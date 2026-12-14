@@ -1,10 +1,12 @@
 import { getDictionary, type Locale } from "@/i18n";
 import { DOWNLOAD_PATH, RELEASES_LATEST_URL } from "@/lib/site";
 import { LatestVersion } from "./LatestVersion";
+import { Terminal } from "./Terminal";
 import { ButtonLink, Container, Eyebrow, H2, Lead } from "./ui";
 
 export function Download({ locale }: { locale: Locale }) {
-  const d = getDictionary(locale).download;
+  const t = getDictionary(locale);
+  const d = t.download;
   return (
     <section
       id="download"
@@ -40,8 +42,14 @@ export function Download({ locale }: { locale: Locale }) {
               ))}
             </ol>
           </div>
+          <Terminal
+            label={d.brewLabel}
+            commands={d.brewCommands}
+            commandsLabel={d.brewCommandsLabel}
+            copy={t.copy}
+          />
           <p className="font-mono text-xs leading-[19px] text-muted">
-            {d.requirements}
+            {d.requirements} {d.brewNote}
           </p>
         </div>
       </Container>

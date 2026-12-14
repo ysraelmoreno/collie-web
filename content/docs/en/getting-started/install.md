@@ -36,6 +36,18 @@ body: The consent sheet says it plainly — `collied` keeps your terminals alive
 
 If you click **Quit** on that sheet, nothing is installed and the app closes.
 
+## Or install with Homebrew
+
+Collie has its own Homebrew tap, [ysraelmoreno/homebrew-collie](https://github.com/ysraelmoreno/homebrew-collie). It is not in Homebrew's official catalog, so Homebrew asks you to trust the cask before it installs it. Run the three commands, in this order:
+
+```sh
+brew tap ysraelmoreno/collie
+brew trust --cask ysraelmoreno/collie/collie
+brew install --cask ysraelmoreno/collie/collie
+```
+
+The cask downloads the same signed dmg as above and needs the same Mac: macOS 15 or later, Apple Silicon. Open Collie from /Applications as in the last step above. Updates come from the app itself (see [Updating](#updating)), not from `brew upgrade`. `brew uninstall --cask ysraelmoreno/collie/collie` stops the Collie service and its terminals.
+
 ## The window
 
 Collie is one window: a **sidebar** on the left (240 pt wide) and the canvas beside it. There is no second panel layout to pick. Press ⌘\ to collapse the sidebar to icons (56 pt) and again to bring it back.

@@ -36,6 +36,18 @@ body: A folha de consentimento diz direto — o `collied` mantém seus terminais
 
 Se você clicar **Sair** nessa folha, nada é instalado e o app fecha.
 
+## Ou instalar com Homebrew
+
+O Collie tem um tap próprio do Homebrew, [ysraelmoreno/homebrew-collie](https://github.com/ysraelmoreno/homebrew-collie). Ele não está no catálogo oficial do Homebrew, então o Homebrew pede que você confie no cask antes de instalá-lo. Rode os três comandos, nesta ordem:
+
+```sh
+brew tap ysraelmoreno/collie
+brew trust --cask ysraelmoreno/collie/collie
+brew install --cask ysraelmoreno/collie/collie
+```
+
+O cask baixa o mesmo dmg assinado de cima e pede o mesmo Mac: macOS 15 ou mais recente, Apple Silicon. Abra o Collie a partir de /Applications, como no último passo acima. As atualizações vêm do próprio app (veja [Atualizar](#atualizar)), não do `brew upgrade`. `brew uninstall --cask ysraelmoreno/collie/collie` para o serviço do Collie e os terminais dele.
+
 ## A janela
 
 O Collie é uma janela só: uma **barra lateral** à esquerda (240 pt de largura) e o canvas ao lado. Não há outra disposição de painéis para escolher. ⌘\ recolhe a barra lateral para ícones (56 pt) e traz de volta.
