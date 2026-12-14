@@ -38,11 +38,9 @@ Se você clicar **Sair** nessa folha, nada é instalado e o app fecha.
 
 ## Ou instalar com Homebrew
 
-O Collie tem um tap próprio do Homebrew, [ysraelmoreno/homebrew-collie](https://github.com/ysraelmoreno/homebrew-collie). Ele não está no catálogo oficial do Homebrew, então o Homebrew pede que você confie no cask antes de instalá-lo. Rode os três comandos, nesta ordem:
+O Collie tem um tap próprio do Homebrew, [ysraelmoreno/homebrew-collie](https://github.com/ysraelmoreno/homebrew-collie). Ele não está no catálogo oficial do Homebrew. Um comando instala; pelo nome completo, o Homebrew adiciona o tap e confia neste cask sozinho:
 
 ```sh
-brew tap ysraelmoreno/collie
-brew trust --cask ysraelmoreno/collie/collie
 brew install --cask ysraelmoreno/collie/collie
 ```
 

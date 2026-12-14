@@ -178,14 +178,10 @@ export const en = {
     ],
     requirements: "Requires macOS 15 or later on a Mac with Apple silicon.",
     brewLabel: "Or with Homebrew",
-    brewCommands: [
-      "brew tap ysraelmoreno/collie",
-      "brew trust --cask ysraelmoreno/collie/collie",
-      "brew install --cask ysraelmoreno/collie/collie",
-    ],
+    brewCommands: ["brew install --cask ysraelmoreno/collie/collie"],
     brewCommandsLabel: "Homebrew commands",
     brewNote:
-      "Homebrew installs from Collie's own tap (ysraelmoreno/homebrew-collie), not from Homebrew's official catalog; run all three commands. Either way, the app updates itself.",
+      "Homebrew installs from Collie's own tap (ysraelmoreno/homebrew-collie), not from Homebrew's official catalog. Either way, the app updates itself.",
   },
   build: {
     eyebrow: "BUILD IT",

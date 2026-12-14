@@ -38,11 +38,9 @@ If you click **Quit** on that sheet, nothing is installed and the app closes.
 
 ## Or install with Homebrew
 
-Collie has its own Homebrew tap, [ysraelmoreno/homebrew-collie](https://github.com/ysraelmoreno/homebrew-collie). It is not in Homebrew's official catalog, so Homebrew asks you to trust the cask before it installs it. Run the three commands, in this order:
+Collie has its own Homebrew tap, [ysraelmoreno/homebrew-collie](https://github.com/ysraelmoreno/homebrew-collie). It is not in Homebrew's official catalog. One command installs it; by its full name, Homebrew adds the tap and trusts this cask by itself:
 
 ```sh
-brew tap ysraelmoreno/collie
-brew trust --cask ysraelmoreno/collie/collie
 brew install --cask ysraelmoreno/collie/collie
 ```
 
