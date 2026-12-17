@@ -182,6 +182,59 @@ const en: ChangelogCopy = {
   },
   releases: [
     {
+      v: "1.4.0",
+      date: "2026-12-16",
+      headline: "Codex and Cursor terminals learn what Collie is from their first turn, and an ask to them ends when their turn does.",
+      highlights: [
+        {
+          area: "agents",
+          title: "Orientation for Codex and Cursor",
+          body: "A Codex terminal gets Collie's orientation in its developer instructions; a Cursor terminal gets it from the Collie plugin (session-start hook and an always-applied rule) and from the MCP server's instructions.",
+        },
+      ],
+      items: [
+        {
+          k: "imp",
+          area: "agents",
+          t: "Codex and Cursor use the `collie` CLI: they are told to run commands in the shell, and their MCP catalog offers only `memory_task` (when memory is in automatic mode). Claude terminals keep the full catalog.",
+        },
+        {
+          k: "fix",
+          area: "agents",
+          t: "Codex no longer stops at its update dialog on launch, and the turn that only titles the task is no longer taken as its reply.",
+        },
+        {
+          k: "fix",
+          area: "agents",
+          t: "An ask to Cursor now ends: the idle check reads the latest prompt bar, and a redraw without one looks only at the last line.",
+        },
+      ],
+    },
+    {
+      v: "1.3.0",
+      date: "2026-12-15",
+      headline: "Herds become text files that can be read, reviewed and shared.",
+      highlights: [
+        {
+          area: "agents",
+          title: "Herds as YAML or JSON",
+          body: "A herd and each of its terminals can carry rules and an initial context, inline or from a `.md`/`.txt` file inside the project. Files in `<project>/.collie/herds/` are listed for that project.",
+        },
+        {
+          area: "app",
+          title: "A new herds editor",
+          body: "Paste, open, write and export a herd, see it as a map, and check the whole preview before you apply it.",
+        },
+      ],
+      items: [
+        {
+          k: "imp",
+          area: "sandbox",
+          t: "Imported herds with invisible characters are refused, `{file}` reads stay inside the project, and a Shepherd can't apply a repo herd or one that reads `{file}`.",
+        },
+      ],
+    },
+    {
       v: "1.2.2",
       date: "2026-12-14",
       headline: "A device screen service that fails no longer closes the app.",
@@ -1316,6 +1369,59 @@ const pt: ChangelogCopy = {
     ],
   },
   releases: [
+    {
+      v: "1.4.0",
+      date: "2026-12-16",
+      headline: "Terminais Codex e Cursor sabem o que é o Collie desde o primeiro turno, e um pedido a eles termina quando o turno termina.",
+      highlights: [
+        {
+          area: "agents",
+          title: "Orientação para Codex e Cursor",
+          body: "Um terminal Codex recebe a orientação do Collie nas instruções de desenvolvedor; um terminal Cursor a recebe do plugin do Collie (hook de início de sessão e uma regra sempre aplicada) e das instruções do servidor MCP.",
+        },
+      ],
+      items: [
+        {
+          k: "imp",
+          area: "agents",
+          t: "Codex e Cursor usam a CLI `collie`: eles são orientados a rodar comandos no shell, e o catálogo MCP deles oferece só `memory_task` (quando a memória está no modo automático). Terminais Claude mantêm o catálogo completo.",
+        },
+        {
+          k: "fix",
+          area: "agents",
+          t: "O Codex não para mais no diálogo de atualização ao abrir, e o turno que só dá título à tarefa não é mais tomado como a resposta dele.",
+        },
+        {
+          k: "fix",
+          area: "agents",
+          t: "Um pedido ao Cursor agora termina: a checagem de ociosidade lê a barra de prompt mais recente, e um redesenho sem ela olha só a última linha.",
+        },
+      ],
+    },
+    {
+      v: "1.3.0",
+      date: "2026-12-15",
+      headline: "Rebanhos viram arquivos de texto que dá para ler, revisar e compartilhar.",
+      highlights: [
+        {
+          area: "agents",
+          title: "Rebanhos em YAML ou JSON",
+          body: "Um rebanho e cada um dos seus terminais podem levar regras e um contexto inicial, no próprio arquivo ou de um `.md`/`.txt` dentro do projeto. Arquivos em `<projeto>/.collie/herds/` aparecem para aquele projeto.",
+        },
+        {
+          area: "app",
+          title: "Um editor de rebanhos novo",
+          body: "Cole, abra, escreva e exporte um rebanho, veja-o como um mapa e confira a prévia inteira antes de Aplicar.",
+        },
+      ],
+      items: [
+        {
+          k: "imp",
+          area: "sandbox",
+          t: "Rebanhos importados com caracteres invisíveis são recusados, leituras de `{file}` ficam dentro do projeto, e um Pastor não pode aplicar um rebanho do repositório nem um que lê `{file}`.",
+        },
+      ],
+    },
     {
       v: "1.2.2",
       date: "2026-12-14",
