@@ -42,7 +42,7 @@ export type Release = {
 type Area = { name: string; desc: string };
 
 export type NextGroup = {
-  id: "main" | "planned";
+  id: "built" | "planned";
   name: string;
   desc: string;
   items: Highlight[];
@@ -162,10 +162,32 @@ const en: ChangelogCopy = {
     lead: "What is planned for Collie. No dates: it ships when it is ready.",
     groups: [
       {
+        id: "built",
+        name: "Built, not released yet",
+        desc: "Done and working, not in a release yet. No dates.",
+        items: [
+          {
+            area: "agents",
+            title: "A context layer",
+            body: "Big command outputs reach the agent cut, with a reference, and it reads the rest in layers only if it needs to. Each agent keeps a short state, and a Loop task starts with a packet of earlier attempts and pitfalls. On by default. We are measuring it; it is not proven yet to cut attempts.",
+          },
+          {
+            area: "agents",
+            title: "Token usage",
+            body: "A report per session: what an agent spent, on which turns, and what Collie added to its context or cut from it. It stays on your Mac, counts only, never text.",
+          },
+        ],
+      },
+      {
         id: "planned",
         name: "Planned",
         desc: "Designed, not built yet. May change.",
         items: [
+          {
+            area: "memory",
+            title: "Memory that saves and recalls on its own",
+            body: "The agent saves decisions without being asked and shows a \"saved: <title>\" line. Memories link to each other, and recall follows those links. It comes up on a request, on the first edit of a file, after a failed command or when the code matches. Saving works in current builds; recall is off by default and being tried on real use.",
+          },
           {
             area: "plugins",
             title: "A published plug-in catalog",
@@ -1350,10 +1372,32 @@ const pt: ChangelogCopy = {
     lead: "O que está planejado para o Collie. Sem datas: entra quando estiver pronto.",
     groups: [
       {
+        id: "built",
+        name: "Construído, ainda não lançado",
+        desc: "Pronto e funcionando, ainda fora de uma versão. Sem datas.",
+        items: [
+          {
+            area: "agents",
+            title: "Uma camada de contexto",
+            body: "Saídas grandes de comandos chegam cortadas ao agente, com uma referência, e ele lê o resto em camadas só se precisar. Cada agente guarda um estado curto, e uma tarefa do Loop começa com um pacote das tentativas e armadilhas anteriores. Ligada por padrão. Estamos medindo; ainda não está provado que reduz tentativas.",
+          },
+          {
+            area: "agents",
+            title: "Uso de tokens",
+            body: "Um relatório por sessão: quanto um agente gastou, em quais turnos, e o que o Collie acrescentou ao contexto dele ou cortou. Fica no seu Mac, só contagens, nunca texto.",
+          },
+        ],
+      },
+      {
         id: "planned",
         name: "Planejado",
         desc: "Desenhado, ainda não construído. Pode mudar.",
         items: [
+          {
+            area: "memory",
+            title: "Memória que grava e lembra sozinha",
+            body: "O agente grava decisões sem que você peça e mostra uma linha \"salvo: <título>\". As memórias se ligam entre si, e a recordação segue essas ligações. Ela aparece num pedido, na primeira edição de um arquivo, depois de um comando que falhou ou quando o código bate. A gravação já funciona nas versões de teste; a recordação vem desligada por padrão e está em teste no uso real.",
+          },
           {
             area: "plugins",
             title: "Um catálogo de plug-ins publicado",
