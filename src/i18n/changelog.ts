@@ -162,23 +162,6 @@ const en: ChangelogCopy = {
     lead: "What is planned for Collie. No dates: it ships when it is ready.",
     groups: [
       {
-        id: "built",
-        name: "Built, not released yet",
-        desc: "Done and working, not in a release yet. No dates.",
-        items: [
-          {
-            area: "agents",
-            title: "A context layer",
-            body: "Big command outputs reach the agent cut, with a reference, and it reads the rest in layers only if it needs to. Each agent keeps a short state, and a Loop task starts with a packet of earlier attempts and pitfalls. On by default. We are measuring it; it is not proven yet to cut attempts.",
-          },
-          {
-            area: "agents",
-            title: "Token usage",
-            body: "A report per session: what an agent spent, on which turns, and what Collie added to its context or cut from it. It stays on your Mac, counts only, never text.",
-          },
-        ],
-      },
-      {
         id: "planned",
         name: "Planned",
         desc: "Designed, not built yet. May change.",
@@ -203,6 +186,71 @@ const en: ChangelogCopy = {
     ],
   },
   releases: [
+    {
+      v: "1.5.0",
+      date: "2026-12-28",
+      headline: "A software factory of agents, a context layer, token usage, and asks to Cursor that end with a clean answer.",
+      highlights: [
+        {
+          area: "loop",
+          title: "Software factory",
+          body: "A flow of agents in a YAML file: lanes, steps, checks, an isolated judge and your approval before the land. Open it from the palette, ⌘K Software factory. It pulls items from GitHub, a command, an MCP or a folder, filters them by author before any agent, and only turns on when you allow it. A land step can open a PR to the base instead of merging, and on intake it can relabel the item and pick a lane.",
+        },
+        {
+          area: "agents",
+          title: "A context layer",
+          body: "A token budget per output, a short state for each agent, and a task packet with earlier attempts and pitfalls. On in every project; `COLLIE_CONTEXT=off` is the emergency brake. An output above the budget reaches the agent cut, with a reference, and it fetches the rest only if it needs to.",
+        },
+        {
+          area: "agents",
+          title: "Token usage",
+          body: "How many tokens each session spent and on which turns, whether that is high next to your own history, and whether Collie paid for itself, with what was measured kept apart from what was estimated. A panel (⌘⇧T) and `collie tokens`. It stays on your Mac: counts only, never text.",
+        },
+        {
+          area: "agents",
+          title: "Asks to Cursor that end cleanly",
+          body: "A Cursor agent is now told to run `collie reply` (writing the command as text does not answer), and a reply it only wrote as text still closes the ask with that text. In a test with six Cursor agents asked at once while still in their first turn, all six answered through the hook with a one-line reply.",
+        },
+        {
+          area: "agents",
+          title: "`collie diagnose`",
+          body: "Why does an agent look busy or stuck? One command prints its badge and for how long, the ask in flight and queued, a tool still running, the asks you sent it, the size of its rules and the end of its screen.",
+          cmd: { prompt: "Why is deals-daily still working?", command: "collie diagnose deals-daily --rules" },
+        },
+      ],
+      items: [
+        {
+          k: "new",
+          area: "loop",
+          t: "`delegate: { workers, agents }` per step and `expand`, which turns a plan file into subtasks, both without a ceiling unless you set one. The factory has its own screens: a graph editor, a 4-step assistant and the \"Execução\" panel, and `fab.*` commands.",
+        },
+        {
+          k: "imp",
+          area: "agents",
+          t: "A Cursor terminal is ready only once its input bar is drawn, and a prompt that never lands fails loudly instead of reporting \"submitted\".",
+        },
+        {
+          k: "imp",
+          area: "agents",
+          t: "`check` of a Claude terminal reads the conversation transcript: a `now:` line (idle, running a tool, thinking or unknown) and a `next:` cursor; `--since <cursor>` prints only what came after it.",
+        },
+        {
+          k: "imp",
+          area: "app",
+          t: "Idle MCP polling is much lighter on the service: each terminal checks its tool list every 30 s, backing off to 120 s while nothing changes.",
+        },
+        {
+          k: "fix",
+          area: "agents",
+          t: "A Cursor reply written as text no longer leaves the ask open or scraped from the screen: the idle close takes the `collie reply \"…\"` line as the answer.",
+        },
+        {
+          k: "imp",
+          area: "sandbox",
+          t: "A factory never turns itself on, and a Shepherd can only ask for it: the same allow card appears with a red \"requested by an agent\" line. Text of third-party items is treated as data.",
+        },
+      ],
+    },
     {
       v: "1.4.0",
       date: "2026-12-16",
@@ -1372,23 +1420,6 @@ const pt: ChangelogCopy = {
     lead: "O que está planejado para o Collie. Sem datas: entra quando estiver pronto.",
     groups: [
       {
-        id: "built",
-        name: "Construído, ainda não lançado",
-        desc: "Pronto e funcionando, ainda fora de uma versão. Sem datas.",
-        items: [
-          {
-            area: "agents",
-            title: "Uma camada de contexto",
-            body: "Saídas grandes de comandos chegam cortadas ao agente, com uma referência, e ele lê o resto em camadas só se precisar. Cada agente guarda um estado curto, e uma tarefa do Loop começa com um pacote das tentativas e armadilhas anteriores. Ligada por padrão. Estamos medindo; ainda não está provado que reduz tentativas.",
-          },
-          {
-            area: "agents",
-            title: "Uso de tokens",
-            body: "Um relatório por sessão: quanto um agente gastou, em quais turnos, e o que o Collie acrescentou ao contexto dele ou cortou. Fica no seu Mac, só contagens, nunca texto.",
-          },
-        ],
-      },
-      {
         id: "planned",
         name: "Planejado",
         desc: "Desenhado, ainda não construído. Pode mudar.",
@@ -1413,6 +1444,71 @@ const pt: ChangelogCopy = {
     ],
   },
   releases: [
+    {
+      v: "1.5.0",
+      date: "2026-12-28",
+      headline: "Uma fábrica de software de agentes, uma camada de contexto, uso de tokens, e pedidos ao Cursor que terminam com uma resposta limpa.",
+      highlights: [
+        {
+          area: "loop",
+          title: "Fábrica de software",
+          body: "Um fluxo de agentes num arquivo YAML: raias, passos, checks, um juiz isolado e a sua aprovação antes do land. Abra pela paleta, ⌘K Fábrica de software. Ela puxa itens do GitHub, de um comando, de um MCP ou de uma pasta, filtra pelo autor antes de qualquer agente e só liga quando você permite. Um passo de land pode abrir uma PR para a base em vez de mesclar, e, ao pegar um item, ela pode trocar os rótulos e escolher a raia.",
+        },
+        {
+          area: "agents",
+          title: "Uma camada de contexto",
+          body: "Orçamento de tokens por saída, um estado curto de cada agente e um pacote de tarefa com tentativas e armadilhas anteriores. Vem ligada em todo projeto; `COLLIE_CONTEXT=off` é o freio de emergência. Uma saída acima do orçamento chega cortada ao agente, com uma referência, e ele busca o resto só se precisar.",
+        },
+        {
+          area: "agents",
+          title: "Uso de tokens",
+          body: "Quantos tokens cada sessão gastou e em quais turnos, se é muito perto do seu próprio histórico e se o Collie se pagou, com o medido separado do estimado. Um painel (⌘⇧T) e `collie tokens`. Fica no seu Mac: só contagens, nunca texto.",
+        },
+        {
+          area: "agents",
+          title: "Pedidos ao Cursor que terminam limpos",
+          body: "Um agente Cursor agora é orientado a executar `collie reply` (escrever o comando no texto não responde), e uma resposta que ele só escreveu como texto ainda fecha o pedido com esse texto. Num teste com seis agentes Cursor chamados ao mesmo tempo, ainda no primeiro turno, os seis responderam pelo hook, com uma linha.",
+        },
+        {
+          area: "agents",
+          title: "`collie diagnose`",
+          body: "Por que um agente parece ocupado ou travado? Um comando mostra o estado dele e há quanto tempo, o pedido em andamento e na fila, uma ferramenta ainda rodando, os pedidos que você enviou, o tamanho das regras e o fim da tela.",
+          cmd: { prompt: "Por que o deals-daily continua trabalhando?", command: "collie diagnose deals-daily --rules" },
+        },
+      ],
+      items: [
+        {
+          k: "new",
+          area: "loop",
+          t: "`delegate: { workers, agents }` por passo e `expand`, que transforma um arquivo de plano em subtarefas, ambos sem teto a menos que você defina um. A fábrica tem telas próprias: um editor de grafo, um assistente de 4 passos e o painel \"Execução\", além dos comandos `fab.*`.",
+        },
+        {
+          k: "imp",
+          area: "agents",
+          t: "Um terminal Cursor só fica pronto quando a barra de entrada é desenhada, e um prompt que nunca chega falha em voz alta em vez de dizer \"enviado\".",
+        },
+        {
+          k: "imp",
+          area: "agents",
+          t: "O `check` de um terminal Claude lê a transcrição da conversa: uma linha `now:` (ocioso, rodando uma ferramenta, pensando ou desconhecido) e um cursor `next:`; `--since <cursor>` mostra só o que veio depois.",
+        },
+        {
+          k: "imp",
+          area: "app",
+          t: "O polling MCP ocioso pesa muito menos no serviço: cada terminal consulta a lista de ferramentas a cada 30 s, recuando até 120 s enquanto nada muda.",
+        },
+        {
+          k: "fix",
+          area: "agents",
+          t: "Uma resposta do Cursor escrita como texto não deixa mais o pedido aberto nem raspado da tela: o fechamento por ociosidade toma a linha `collie reply \"…\"` como a resposta.",
+        },
+        {
+          k: "imp",
+          area: "sandbox",
+          t: "Uma fábrica nunca se liga sozinha, e um Pastor só pode pedir que ela ligue: aparece o mesmo cartão de permissão com uma linha vermelha \"pedido por um agente\". O texto de itens de terceiros é tratado como dado.",
+        },
+      ],
+    },
     {
       v: "1.4.0",
       date: "2026-12-16",
